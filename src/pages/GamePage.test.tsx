@@ -1,0 +1,110 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it } from 'vitest'
+import { QUESTIONS } from '../content/questions'
+import { ProgressProvider } from '../state/ProgressContext'
+import { GamePage } from './GamePage'
+
+function renderGame() {
+  return render(
+    <MemoryRouter>
+      <ProgressProvider>
+        <GamePage />
+      </ProgressProvider>
+    </MemoryRouter>,
+  )
+}
+
+function currentQuestion() {
+  const prompt = screen.getByRole('heading', { level: 2 }).textContent
+  const q = QUESTIONS.find((x) => x.prompt === prompt)
+  if (!q) throw new Error(`Không tìm thấy câu: ${prompt}`)
+  return q
+}
+
+function optionButton(text: string) {
+  return within(screen.getByRole('group', { name: 'Các đáp án' })).getByRole('button', { name: text })
+}
+
+const stored = () => JSON.parse(localStorage.getItem('shade:v1')!)
+
+async function playRound(user: ReturnType<typeof userEvent.setup>, answerCorrect = true) {
+  const seen: string[] = []
+  for (let i = 0; i < 5; i++) {
+    expect(screen.getByText(`Câu ${i + 1}/5`)).toBeInTheDocument()
+    const q = currentQuestion()
+    seen.push(q.id)
+    const pick = answerCorrect ? q.correctIndex : (q.correctIndex + 1) % 4
+    await user.click(optionButton(q.options[pick]))
+    await user.click(screen.getByRole('button', { name: i < 4 ? 'Câu tiếp' : 'Xem kết quả' }))
+  }
+  return seen
+}
+
+describe('GamePage', () => {
+  it('chơi hết 5 câu thì +1 lá và hiện xu đúng', async () => {
+    const user = userEvent.setup()
+    renderGame()
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+    const q = currentQuestion()
+    await user.click(optionButton(q.options[q.correctIndex]))
+    expect(screen.getByRole('status')).toHaveTextContent(/Chính xác/)
+    await user.click(screen.getByRole('button', { name: 'Câu tiếp' }))
+    for (let i = 1; i < 5; i++) {
+      const qi = currentQuestion()
+      await user.click(optionButton(qi.options[qi.correctIndex]))
+      await user.click(screen.getByRole('button', { name: i < 4 ? 'Câu tiếp' : 'Xem kết quả' }))
+    }
+    expect(screen.getByText('Bạn trả lời đúng 5/5 câu')).toBeInTheDocument()
+    expect(screen.getByText('+1 lá')).toBeInTheDocument()
+    expect(screen.getByText('+50 xu')).toBeInTheDocument()
+    expect(stored()).toMatchObject({ leaves: 1, coins: 50 })
+  })
+
+  it('đã chọn đáp án thì các nút khoá lại và hiện đáp án đúng', async () => {
+    const user = userEvent.setup()
+    renderGame()
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+    const q = currentQuestion()
+    await user.click(optionButton(q.options[(q.correctIndex + 1) % 4]))
+    for (const opt of q.options) expect(optionButton(opt)).toBeDisabled()
+    expect(screen.getByRole('status')).toHaveTextContent(`Chưa đúng. Đáp án: ${q.options[q.correctIndex]}`)
+    expect(screen.getByRole('status')).toHaveTextContent(q.explanation)
+  })
+
+  it('trả lời sai hết vẫn được 1 lá, 0 xu', async () => {
+    const user = userEvent.setup()
+    renderGame()
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+    await playRound(user, false)
+    expect(screen.getByText('+0 xu')).toBeInTheDocument()
+    expect(stored()).toMatchObject({ leaves: 1, coins: 0 })
+  })
+
+  it('bấm "Xem kết quả" hai lần chỉ thưởng một lần', async () => {
+    const user = userEvent.setup()
+    renderGame()
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+    for (let i = 0; i < 4; i++) {
+      const q = currentQuestion()
+      await user.click(optionButton(q.options[q.correctIndex]))
+      await user.click(screen.getByRole('button', { name: 'Câu tiếp' }))
+    }
+    const q = currentQuestion()
+    await user.click(optionButton(q.options[q.correctIndex]))
+    await user.dblClick(screen.getByRole('button', { name: 'Xem kết quả' }))
+    expect(stored()).toMatchObject({ leaves: 1, coins: 50 })
+  })
+
+  it('"Chơi lượt mới" bắt đầu lượt với câu chưa gặp', async () => {
+    const user = userEvent.setup()
+    renderGame()
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+    const first = await playRound(user)
+    await user.click(screen.getByRole('button', { name: 'Chơi lượt mới' }))
+    const second = await playRound(user)
+    expect(second.filter((id) => first.includes(id))).toEqual([])
+    expect(stored()).toMatchObject({ leaves: 2, coins: 100 })
+  })
+})
