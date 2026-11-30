@@ -1,0 +1,86 @@
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+import { QUESTION_IDS } from '../content/questions'
+import { getShopItem } from '../content/shopItems'
+import type { Progress } from '../types'
+import * as logic from './progress'
+import type { BuyResult } from './progress'
+import { initialProgress, loadProgress, saveProgress } from './storage'
+
+type ProgressApi = {
+  progress: Progress
+  startRound(): string[]
+  finishRound(correct: number): boolean
+  buy(itemId: string): BuyResult
+  toggleEquip(itemId: string): void
+  reset(): void
+}
+
+const ProgressContext = createContext<ProgressApi | null>(null)
+
+export function ProgressProvider({ children }: { children: ReactNode }) {
+  // Giữ bản mới nhất trong ref để các hàm gọi liên tiếp (vd. bấm hai lần) không đọc state cũ.
+  const current = useRef<Progress>(loadProgress())
+  const [progress, setProgress] = useState<Progress>(current.current)
+  // Lượt đang mở chỉ nằm trong bộ nhớ: F5 là huỷ lượt.
+  const activeRound = useRef<string[] | null>(null)
+
+  const commit = useCallback((next: Progress) => {
+    current.current = next
+    saveProgress(next)
+    setProgress(next)
+  }, [])
+
+  const startRound = useCallback(() => {
+    const { progress: next, roundIds } = logic.startRound(current.current, QUESTION_IDS)
+    activeRound.current = roundIds
+    commit(next)
+    return roundIds
+  }, [commit])
+
+  const finishRound = useCallback(
+    (correct: number) => {
+      if (!activeRound.current) return false
+      activeRound.current = null
+      commit(logic.applyRoundResult(current.current, correct))
+      return true
+    },
+    [commit],
+  )
+
+  const buy = useCallback(
+    (itemId: string): BuyResult => {
+      const item = getShopItem(itemId)
+      if (!item) return { ok: false, reason: 'owned' }
+      const result = logic.buyItem(current.current, item)
+      if (result.ok) commit(result.progress)
+      return result
+    },
+    [commit],
+  )
+
+  const toggleEquip = useCallback(
+    (itemId: string) => {
+      const item = getShopItem(itemId)
+      if (item) commit(logic.toggleEquip(current.current, item))
+    },
+    [commit],
+  )
+
+  const reset = useCallback(() => {
+    activeRound.current = null
+    commit(initialProgress())
+  }, [commit])
+
+  const value = useMemo(
+    () => ({ progress, startRound, finishRound, buy, toggleEquip, reset }),
+    [progress, startRound, finishRound, buy, toggleEquip, reset],
+  )
+  return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useProgress(): ProgressApi {
+  const ctx = useContext(ProgressContext)
+  if (!ctx) throw new Error('useProgress phải nằm trong ProgressProvider')
+  return ctx
+}
