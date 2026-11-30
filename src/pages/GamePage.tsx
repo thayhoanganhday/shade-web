@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Shade } from '../components/Shade'
 import { getQuestion } from '../content/questions'
@@ -27,6 +27,25 @@ const secondaryBtn =
 export function GamePage() {
   const { progress, startRound, finishRound } = useProgress()
   const [phase, setPhase] = useState<Phase>({ kind: 'start' })
+  const feedbackRef = useRef<HTMLDivElement>(null)
+  const answeredKey = phase.kind === 'question' && phase.selected !== null ? `${phase.index}` : null
+
+  // Trên điện thoại phần giải thích nằm dưới màn hình: cuộn tới khi vừa trả lời.
+  useEffect(() => {
+    if (answeredKey !== null) feedbackRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+  }, [answeredKey])
+
+  // Sang câu mới hoặc màn kết quả thì về đầu trang.
+  const screenKey = phase.kind === 'question' ? `q${phase.index}` : phase.kind
+  useEffect(() => {
+    if (typeof window.scrollTo === 'function') {
+      try {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      } catch {
+        // jsdom không hỗ trợ
+      }
+    }
+  }, [screenKey])
 
   function begin() {
     const ids = startRound()
@@ -124,7 +143,7 @@ export function GamePage() {
       </div>
 
       {answered && (
-        <div role="status" className="rounded-[28px] bg-leaf-soft p-5 md:p-7 flex gap-4">
+        <div ref={feedbackRef} role="status" className="rounded-[28px] bg-leaf-soft p-5 md:p-7 flex gap-4">
           <span aria-hidden="true" className="text-3xl leading-none">
             {selected === q.correctIndex ? '🌱' : '💡'}
           </span>

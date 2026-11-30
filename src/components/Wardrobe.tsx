@@ -21,7 +21,7 @@ export function Wardrobe() {
         </span>
       </div>
 
-      <div role="tablist" aria-label="Nhóm đồ trang trí" className="mt-5 flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Nhóm đồ trang trí" className="mt-5 flex flex-wrap gap-1.5 sm:gap-2">
         {SLOTS.map((s) => (
           <button
             key={s}
@@ -29,7 +29,7 @@ export function Wardrobe() {
             role="tab"
             aria-selected={slot === s}
             onClick={() => setSlot(s)}
-            className={`min-h-[44px] px-5 rounded-full font-bold transition ${
+            className={`min-h-[44px] px-4 sm:px-5 rounded-full font-bold transition ${
               slot === s ? 'bg-leaf text-white shadow-[0_3px_0_#1B4D1F]' : 'bg-white text-ink hover:bg-[#FFE9DC]'
             }`}
           >
