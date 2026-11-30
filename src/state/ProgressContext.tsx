@@ -19,8 +19,8 @@ const ProgressContext = createContext<ProgressApi | null>(null)
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   // Giữ bản mới nhất trong ref để các hàm gọi liên tiếp (vd. bấm hai lần) không đọc state cũ.
-  const current = useRef<Progress>(loadProgress())
-  const [progress, setProgress] = useState<Progress>(current.current)
+  const [progress, setProgress] = useState<Progress>(loadProgress)
+  const current = useRef<Progress>(progress)
   // Lượt đang mở chỉ nằm trong bộ nhớ: F5 là huỷ lượt.
   const activeRound = useRef<string[] | null>(null)
 
