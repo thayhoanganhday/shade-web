@@ -71,6 +71,10 @@ describe('GamePage', () => {
     for (const opt of q.options) expect(optionButton(opt)).toBeDisabled()
     expect(screen.getByRole('status')).toHaveTextContent(`Chưa đúng. Đáp án: ${q.options[q.correctIndex]}`)
     expect(screen.getByRole('status')).toHaveTextContent(q.explanation)
+    expect(screen.getByText('Đã chốt đáp án')).toBeInTheDocument()
+    const group = screen.getByRole('group', { name: 'Các đáp án' })
+    expect(within(group).getByTestId('icon-correct')).toBeInTheDocument()
+    expect(within(group).getByTestId('icon-wrong')).toBeInTheDocument()
   })
 
   it('trả lời sai hết vẫn được 1 lá, 0 xu', async () => {

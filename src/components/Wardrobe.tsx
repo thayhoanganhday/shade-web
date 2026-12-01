@@ -1,8 +1,16 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { SHOP_ITEMS, SLOT_LABELS, SLOTS } from '../content/shopItems'
 import { useProgress } from '../state/ProgressContext'
 import type { Slot } from '../types'
+import { BgIcon, BoxIcon, CheckIcon, CoinIcon, FlowerIcon, HatIcon, PotIcon } from './icons'
 import { ItemArt, SLOT_VIEWBOX } from './Shade'
+
+const SLOT_ICONS: Record<Slot, ReactNode> = {
+  pot: <PotIcon className="w-4 h-4" />,
+  hat: <HatIcon className="w-4 h-4" />,
+  flower: <FlowerIcon className="w-4 h-4" />,
+  background: <BgIcon className="w-4 h-4" />,
+}
 
 export function Wardrobe() {
   const { progress, buy, toggleEquip } = useProgress()
@@ -11,13 +19,22 @@ export function Wardrobe() {
 
   return (
     <div className="rounded-[32px] bg-[#FFF8F1] p-5 md:p-8 shadow-[0_12px_32px_-4px_rgba(74,52,38,0.10)]">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-extrabold text-bark">Tủ đồ</h2>
-          <p className="text-ink text-sm mt-0.5">Dùng xu kiếm được trong trò chơi để trang trí SHADE.</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="w-12 h-12 rounded-2xl bg-[#FFDCC5] text-[#944A00] flex items-center justify-center shrink-0 shadow-[0_4px_0_#FFB783]"
+          >
+            <BoxIcon className="w-6 h-6" />
+          </span>
+          <div>
+            <h2 className="text-2xl font-extrabold text-bark">Tủ đồ</h2>
+            <p className="text-ink text-sm mt-0.5">Dùng xu kiếm được trong trò chơi để trang trí SHADE.</p>
+          </div>
         </div>
-        <span className="rounded-full bg-[#FFE7A3] px-3 py-1.5 text-sm font-bold text-[#B7791F]">
-          {`${progress.coins} xu sẵn sàng`}
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFE7A3] px-3.5 py-1.5 text-sm font-bold text-[#944A00]">
+          <CoinIcon className="w-4 h-4 text-[#B7791F]" />
+          <span>{`${progress.coins} xu sẵn sàng`}</span>
         </span>
       </div>
 
@@ -29,11 +46,12 @@ export function Wardrobe() {
             role="tab"
             aria-selected={slot === s}
             onClick={() => setSlot(s)}
-            className={`min-h-[44px] px-4 sm:px-5 rounded-full font-bold transition ${
+            className={`inline-flex items-center gap-1.5 min-h-[44px] px-4 sm:px-5 rounded-full font-bold transition ${
               slot === s ? 'bg-leaf text-white shadow-[0_3px_0_#1B4D1F]' : 'bg-white text-ink hover:bg-[#FFE9DC]'
             }`}
           >
-            {SLOT_LABELS[s]}
+            {SLOT_ICONS[s]}
+            <span>{SLOT_LABELS[s]}</span>
           </button>
         ))}
       </div>
@@ -48,10 +66,20 @@ export function Wardrobe() {
             <article
               key={item.id}
               aria-labelledby={headingId}
-              className="rounded-[24px] bg-white p-4 shadow-[0_6px_18px_-6px_rgba(74,52,38,0.15)] flex flex-col"
+              className="relative rounded-[24px] bg-white p-4 shadow-[0_8px_22px_-6px_rgba(74,52,38,0.12)] flex flex-col"
             >
-              <div className="rounded-2xl bg-[#FFF1E6] h-32 flex items-center justify-center">
-                <svg viewBox={SLOT_VIEWBOX[item.slot]} aria-hidden="true" className="h-24 w-auto max-w-full">
+              {equipped && (
+                <span className="absolute top-6 right-6 z-10 inline-flex items-center gap-1 rounded-full bg-leaf-soft px-2.5 py-1 text-xs font-extrabold text-leaf shadow-sm">
+                  <CheckIcon className="w-3.5 h-3.5" />
+                  <span>Đang dùng</span>
+                </span>
+              )}
+              <div className="relative rounded-2xl bg-[#FFF1EA] h-40 flex items-center justify-center overflow-hidden">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 opacity-20 bg-[radial-gradient(#944a00_1px,transparent_1px)] [background-size:12px_12px]"
+                />
+                <svg viewBox={SLOT_VIEWBOX[item.slot]} aria-hidden="true" className="relative h-28 w-auto max-w-full drop-shadow-sm">
                   <ItemArt id={item.id} />
                 </svg>
               </div>
@@ -59,7 +87,10 @@ export function Wardrobe() {
                 <h3 id={headingId} className="text-lg font-extrabold text-bark">
                   {item.name}
                 </h3>
-                <span className="shrink-0 text-sm font-bold text-[#B7791F]">{`${item.price} xu`}</span>
+                <span className="inline-flex items-center gap-1 shrink-0 text-sm font-bold text-[#B7791F]">
+                  <CoinIcon className="w-4 h-4" />
+                  <span>{`${item.price} xu`}</span>
+                </span>
               </div>
               <p className="text-sm text-ink mt-1 flex-1">{item.description}</p>
 

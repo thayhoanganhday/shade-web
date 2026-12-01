@@ -4,39 +4,42 @@ import type { Slot } from '../types'
 
 // Hệ toạ độ chung: viewBox 0 0 240 280. Góc lá: 0 = hướng lên.
 const LEAF_SLOTS: Array<[x: number, y: number, angle: number]> = [
-  [120, 52, 0],
-  [74, 70, -45],
-  [166, 70, 45],
-  [96, 58, -20],
-  [144, 58, 20],
-  [60, 96, -75],
-  [180, 96, 75],
-  [100, 86, -12],
-  [140, 86, 12],
-  [84, 44, -35],
-  [156, 44, 35],
-  [120, 104, 0],
+  [120, 62, 0],
+  [76, 80, -42],
+  [164, 80, 42],
+  [96, 66, -20],
+  [144, 66, 20],
+  [64, 108, -72],
+  [176, 108, 72],
+  [100, 96, -14],
+  [140, 96, 14],
+  [84, 52, -32],
+  [156, 52, 32],
+  [120, 112, 0],
 ]
 
 const FLOWER_SPOTS: Array<[number, number]> = [
-  [88, 66],
-  [152, 66],
-  [120, 44],
-  [104, 96],
-  [140, 100],
+  [86, 74],
+  [154, 74],
+  [120, 50],
+  [98, 106],
+  [142, 106],
 ]
 
 function Leaf({ x, y, angle, index }: { x: number; y: number; angle: number; index: number }) {
+  const fills = ['#2E7D32', '#7CB342', '#4CAF50']
   return (
     <g transform={`translate(${x} ${y}) rotate(${angle})`} data-testid="leaf">
       <g className="shade-leaf" style={{ animationDelay: `${index * 40}ms` }}>
         <path
-          d="M0,0 C-12,-8 -12,-28 0,-38 C12,-28 12,-8 0,0 Z"
-          fill={index % 2 === 0 ? '#2E7D32' : '#7CB342'}
+          d="M0,0 C-14,-10 -14,-32 0,-42 C14,-32 14,-10 0,0 Z"
+          fill={fills[index % fills.length]}
           stroke="#1B4D1F"
-          strokeWidth={1.5}
+          strokeWidth={2}
+          strokeLinejoin="round"
         />
-        <path d="M0,-3 L0,-32" stroke="#C5E1A5" strokeWidth={1.4} strokeLinecap="round" />
+        <path d="M0,-4 L0,-34" stroke="#C5E1A5" strokeWidth={1.6} strokeLinecap="round" />
+        <path d="M0,-16 Q5,-20 7,-17 M0,-24 Q-5,-28 -7,-25" stroke="#C5E1A5" strokeWidth={1.2} strokeLinecap="round" fill="none" />
       </g>
     </g>
   )
@@ -46,9 +49,9 @@ function Blossom({ x, y, petal, center }: { x: number; y: number; petal: string;
   return (
     <g transform={`translate(${x} ${y})`}>
       {[0, 72, 144, 216, 288].map((a) => (
-        <ellipse key={a} cx={0} cy={-5} rx={3.6} ry={5.2} fill={petal} transform={`rotate(${a})`} />
+        <ellipse key={a} cx={0} cy={-5.5} rx={3.8} ry={5.5} fill={petal} transform={`rotate(${a})`} />
       ))}
-      <circle r={2.6} fill={center} />
+      <circle r={2.8} fill={center} />
     </g>
   )
 }
@@ -95,30 +98,37 @@ export function ItemArt({ id }: { id: string }): ReactNode {
     case 'pot-clay':
       return (
         <g data-item={id}>
-          <path d="M84,222 L156,222 L148,264 L92,264 Z" fill="#D9773A" stroke="#8A4A1F" strokeWidth={2.5} strokeLinejoin="round" />
-          <rect x={78} y={212} width={84} height={14} rx={5} fill="#E8894A" stroke="#8A4A1F" strokeWidth={2.5} />
+          <path d="M78,218 L162,218 L152,260 Q150,266 140,266 L100,266 Q90,266 88,260 Z" fill="#FF8A1F" stroke="#944A00" strokeWidth={3} strokeLinejoin="round" />
+          <rect x={72} y={208} width={96} height={14} rx={7} fill="#FFB783" stroke="#944A00" strokeWidth={3} />
+          <path d="M90,228 L94,256" stroke="#FFE3D3" strokeWidth={2.5} strokeLinecap="round" opacity={0.8} />
+          <circle cx={120} cy={243} r={10} fill="#FFFFFF" fillOpacity={0.92} />
+          <path d="M116,243 Q120,247 124,243" stroke="#2E7D32" strokeWidth={2} strokeLinecap="round" fill="none" />
         </g>
       )
     case 'pot-blue':
       return (
         <g data-item={id}>
-          <path d="M84,222 L156,222 L148,264 L92,264 Z" fill="#3F8FC0" stroke="#1E4E6E" strokeWidth={2.5} strokeLinejoin="round" />
-          <rect x={78} y={212} width={84} height={14} rx={5} fill="#5AA8D6" stroke="#1E4E6E" strokeWidth={2.5} />
-          <path d="M98,242 Q109,232 120,242 Q131,252 142,242" fill="none" stroke="#ffffff" strokeWidth={2.5} strokeLinecap="round" />
+          <path d="M78,218 L162,218 L152,260 Q150,266 140,266 L100,266 Q90,266 88,260 Z" fill="#EAF7EB" stroke="#005312" strokeWidth={3} strokeLinejoin="round" />
+          <rect x={72} y={208} width={96} height={14} rx={7} fill="#FFFFFF" stroke="#005312" strokeWidth={3} />
+          <path d="M84,215 H156" stroke="#2E7D32" strokeDasharray="5 3" strokeWidth={2} strokeLinecap="round" />
+          <path d="M120,231 C116,238 112,242 108,242 C108,237 114,233 120,231 Z" fill="#2E7D32" />
+          <path d="M120,231 C124,238 128,242 132,242 C132,237 126,233 120,231 Z" fill="#2E7D32" />
+          <circle cx={120} cy={245} r={3} fill="#2E7D32" />
+          <path d="M114,252 Q120,255 126,252" stroke="#2E7D32" strokeWidth={2} strokeLinecap="round" fill="none" />
         </g>
       )
     case 'hat-nonla':
       return (
         <g data-item={id}>
-          <path d="M80,40 L120,6 L160,40 Z" fill="#EBCB82" stroke="#9C7A35" strokeWidth={2.5} strokeLinejoin="round" />
-          <path d="M100,23 L140,23 M90,32 L150,32" stroke="#9C7A35" strokeWidth={1.5} />
+          <path d="M78,42 L120,6 L162,42 Z" fill="#EBCB82" stroke="#9C7A35" strokeWidth={2.5} strokeLinejoin="round" />
+          <path d="M99,24 L141,24 M89,33 L151,33" stroke="#9C7A35" strokeWidth={1.6} />
         </g>
       )
     case 'hat-wool':
       return (
         <g data-item={id}>
-          <path d="M92,40 Q92,10 120,10 Q148,10 148,40 Z" fill="#C62828" stroke="#7F1D1D" strokeWidth={2.5} />
-          <rect x={88} y={34} width={64} height={10} rx={5} fill="#FFF3E0" stroke="#7F1D1D" strokeWidth={2} />
+          <path d="M90,42 Q90,10 120,10 Q150,10 150,42 Z" fill="#C62828" stroke="#7F1D1D" strokeWidth={2.5} />
+          <rect x={86} y={35} width={68} height={11} rx={5.5} fill="#FFF3E0" stroke="#7F1D1D" strokeWidth={2} />
           <circle cx={120} cy={9} r={7} fill="#FFF3E0" stroke="#7F1D1D" strokeWidth={2} />
         </g>
       )
@@ -146,9 +156,9 @@ export function ItemArt({ id }: { id: string }): ReactNode {
 /** Khung nhìn quanh từng nhóm đồ, cho ảnh thu nhỏ. */
 export const SLOT_VIEWBOX: Record<Slot, string> = {
   background: '8 8 224 264',
-  pot: '70 200 100 70',
-  hat: '74 0 92 50',
-  flower: '74 30 92 84',
+  pot: '66 202 108 70',
+  hat: '72 0 96 50',
+  flower: '72 34 96 86',
 }
 
 type Props = {
@@ -164,39 +174,70 @@ export function Shade({ leaves, equipped, className }: Props) {
     <svg viewBox="0 0 240 280" role="img" aria-label={`SHADE có ${leaves} lá`} className={className}>
       {equipped.background && <ItemArt id={equipped.background} />}
 
-      <ellipse cx={120} cy={266} rx={66} ry={8} fill="#4A3426" opacity={0.12} />
-      {!equipped.pot && <ellipse cx={120} cy={226} rx={46} ry={12} fill="#7A4E2D" />}
+      {/* Bóng đổ dưới chân */}
+      <ellipse cx={120} cy={266} rx={68} ry={9} fill="#944A00" opacity={0.14} />
 
-      {/* Cành */}
-      <g stroke="#6B4329" strokeWidth={9} strokeLinecap="round" fill="none">
-        <path d="M120,124 Q100,100 74,70" />
-        <path d="M120,124 Q140,100 166,70" />
-        <path d="M120,124 L120,52" />
-        <path d="M108,100 Q90,90 60,96" strokeWidth={6} />
-        <path d="M132,100 Q150,90 180,96" strokeWidth={6} />
+      {/* Ụ đất khi chưa trang bị chậu */}
+      {!equipped.pot && (
+        <g>
+          <path
+            d="M66,246 Q74,218 120,218 Q166,218 174,246 Q176,256 160,258 L80,258 Q64,256 66,246 Z"
+            fill="#8B5E3C"
+            stroke="#6B4329"
+            strokeWidth={3}
+            strokeLinejoin="round"
+          />
+          <ellipse cx={120} cy={224} rx={42} ry={8} fill="#714627" />
+          <path d="M84,242 Q96,238 106,242 M136,245 Q148,240 156,245" stroke="#A6744F" strokeWidth={2.5} strokeLinecap="round" fill="none" />
+          <path d="M80,224 Q76,214 70,218 M158,223 Q163,213 169,217" stroke="#7CB342" strokeWidth={2.5} strokeLinecap="round" fill="none" />
+        </g>
+      )}
+
+      {/* Cành cây */}
+      <g stroke="#713700" strokeWidth={8} strokeLinecap="round" fill="none">
+        <path d="M120,130 Q100,104 76,80" />
+        <path d="M120,130 Q140,104 164,80" />
+        <path d="M120,130 L120,62" />
+        <path d="M108,106 Q88,96 64,108" strokeWidth={6} />
+        <path d="M132,106 Q152,96 176,108" strokeWidth={6} />
       </g>
 
-      {/* Thân + tay */}
-      <path d="M100,228 Q104,170 108,118 L132,118 Q136,170 140,228 Z" fill="#8B5E3C" stroke="#6B4329" strokeWidth={3} strokeLinejoin="round" />
-      <g stroke="#6B4329" strokeWidth={6} strokeLinecap="round" fill="none">
-        <path d="M106,180 Q88,176 78,160" />
-        <path d="M134,180 Q152,176 162,160" />
+      {/* Tay cành vẫy chào (phong cách Stitch) */}
+      <g fill="#944A00" stroke="#713700" strokeWidth={3} strokeLinejoin="round">
+        <path d="M98,176 Q76,180 62,158 Q56,150 51,154 Q47,160 56,170 Q72,190 98,188 Z" />
+        <path d="M142,176 Q164,180 178,158 Q184,150 189,154 Q193,160 184,170 Q168,190 142,188 Z" />
       </g>
 
-      {/* Mặt */}
-      <circle cx={112} cy={158} r={6} fill="#fff" />
-      <circle cx={128} cy={158} r={6} fill="#fff" />
-      <circle cx={113} cy={159} r={3.2} fill="#2B1B12" />
-      <circle cx={129} cy={159} r={3.2} fill="#2B1B12" />
-      <ellipse cx={104} cy={170} rx={4} ry={2.5} fill="#F48FB1" opacity={0.7} />
-      <ellipse cx={136} cy={170} rx={4} ry={2.5} fill="#F48FB1" opacity={0.7} />
+      {/* Thân cây tròn trịa ấm áp */}
       <path
-        d={shown > 0 ? 'M113,170 Q120,177 127,170' : 'M113,174 Q120,169 127,174'}
-        stroke="#2B1B12"
-        strokeWidth={2.5}
-        fill="none"
-        strokeLinecap="round"
+        d="M92,226 Q92,182 98,136 Q102,118 120,118 Q138,118 142,136 Q148,182 148,226 Z"
+        fill="#944A00"
+        stroke="#713700"
+        strokeWidth={3.5}
+        strokeLinejoin="round"
       />
+      <path d="M104,196 Q106,158 109,134" stroke="#B66A20" strokeWidth={3} strokeLinecap="round" opacity={0.5} fill="none" />
+
+      {/* Mặt biểu cảm dễ thương */}
+      <ellipse cx={108} cy={156} rx={7.5} ry={9.5} fill="#29170B" />
+      <ellipse cx={110.5} cy={153} rx={2.8} ry={3.8} fill="#FFFFFF" />
+      <circle cx={105.5} cy={160} r={1.4} fill="#FFFFFF" />
+
+      <ellipse cx={132} cy={156} rx={7.5} ry={9.5} fill="#29170B" />
+      <ellipse cx={134.5} cy={153} rx={2.8} ry={3.8} fill="#FFFFFF" />
+      <circle cx={129.5} cy={160} r={1.4} fill="#FFFFFF" />
+
+      <ellipse cx={97} cy={166} rx={5.5} ry={3.2} fill="#FF8A1F" fillOpacity={0.7} />
+      <ellipse cx={143} cy={166} rx={5.5} ry={3.2} fill="#FF8A1F" fillOpacity={0.7} />
+
+      {shown > 0 ? (
+        <g>
+          <path d="M112,167 Q120,179 128,167 Z" fill="#713700" stroke="#29170B" strokeWidth={2} strokeLinejoin="round" />
+          <path d="M115,172 Q120,169 125,172 Q120,177 115,172 Z" fill="#FF8A1F" />
+        </g>
+      ) : (
+        <path d="M112,172 Q120,166 128,172" stroke="#29170B" strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      )}
 
       {equipped.pot && <ItemArt id={equipped.pot} />}
 

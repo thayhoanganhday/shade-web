@@ -1,5 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  ClockIcon,
+  CoinIcon,
+  CrossIcon,
+  FlameIcon,
+  GamepadIcon,
+  LeafIcon,
+  LightbulbIcon,
+  ResetIcon,
+} from '../components/icons'
 import { Shade } from '../components/Shade'
 import { getQuestion } from '../content/questions'
 import { shuffle } from '../game/deck'
@@ -18,7 +30,7 @@ type Phase =
   | { kind: 'result'; correct: number }
 
 const LETTERS = ['A', 'B', 'C', 'D']
-const card = 'rounded-[28px] bg-white/90 shadow-[0_12px_32px_-4px_rgba(74,52,38,0.10)]'
+const card = 'rounded-[28px] bg-white/95 shadow-[0_12px_32px_-4px_rgba(74,52,38,0.10)]'
 const primaryBtn =
   'inline-flex items-center justify-center gap-2 min-h-[52px] px-7 rounded-full bg-[#FF8A1F] text-white text-lg font-extrabold shadow-[0_5px_0_#C25E00] hover:brightness-105 active:translate-y-[3px] active:shadow-[0_2px_0_#C25E00] transition'
 const secondaryBtn =
@@ -70,6 +82,7 @@ export function GamePage() {
   const order = round.orders[index]
   const answered = selected !== null
   const isLast = index === round.questions.length - 1
+  const pct = Math.round(((index + (answered ? 1 : 0)) / ROUND_SIZE) * 100)
 
   function choose(optionIndex: number) {
     if (phase.kind !== 'question' || phase.selected !== null) return
@@ -89,63 +102,123 @@ export function GamePage() {
   return (
     <div className="space-y-5 md:space-y-6">
       <div className={`${card} px-5 py-4 md:px-7`}>
-        <div className="flex items-center gap-3">
-          <span className="w-10 h-10 rounded-full bg-leaf text-white font-extrabold flex items-center justify-center shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <span className="w-10 h-10 rounded-full bg-leaf text-white font-extrabold flex items-center justify-center shrink-0 shadow-[0_3px_0_#1B4D1F]">
             {index + 1}
           </span>
           <p className="font-extrabold text-bark text-lg">{`Câu ${index + 1}/${ROUND_SIZE}`}</p>
-          <span className="ml-auto rounded-full bg-[#FFE7A3] px-3 py-1 text-sm font-bold text-[#B7791F]">
-            {`+${COINS_PER_CORRECT} xu/câu đúng`}
-          </span>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#FFF1EA] px-3 py-1 text-xs font-bold text-[#944A00]">
+              <FlameIcon className="w-3.5 h-3.5 text-[#FF8A1F]" />
+              <span>Chuỗi xanh: 3 ngày</span>
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#FFE7A3] px-3 py-1 text-sm font-bold text-[#944A00]">
+              <CoinIcon className="w-4 h-4 text-[#B7791F]" />
+              <span>{`+${COINS_PER_CORRECT} xu/câu đúng`}</span>
+            </span>
+          </div>
         </div>
-        <div className="mt-3 h-2.5 rounded-full bg-[#FFE9DC] overflow-hidden" aria-hidden="true">
-          <div
-            className="h-full rounded-full bg-leaf transition-all duration-500"
-            style={{ width: `${((index + (answered ? 1 : 0)) / ROUND_SIZE) * 100}%` }}
-          />
+        <div className="mt-3 flex items-center gap-3" aria-hidden="true">
+          <div className="flex-1 h-2.5 rounded-full bg-[#FFE9DC] overflow-hidden">
+            <div className="h-full rounded-full bg-leaf transition-all duration-500" style={{ width: `${pct}%` }} />
+          </div>
+          <span className="text-xs font-extrabold text-leaf">{`${pct}%`}</span>
         </div>
       </div>
 
-      <div className="rounded-[32px] bg-leaf p-5 md:p-8 shadow-[0_14px_36px_-6px_rgba(27,77,31,0.45)] grid gap-6 md:grid-cols-2 md:items-center">
-        <div>
-          <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold tracking-wide text-[#DCEDC1]">
-            MINI-GAME ĐỐ VUI XANH
+      <div className="rounded-[32px] bg-leaf p-5 md:p-8 shadow-[0_14px_36px_-6px_rgba(27,77,31,0.45)] space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold tracking-wide text-[#DCEDC1]">
+            <GamepadIcon className="w-4 h-4" />
+            <span>MINI-GAME ĐỐ VUI XANH</span>
           </span>
-          <h2 className="mt-4 text-2xl md:text-[30px] leading-snug font-extrabold text-white">{q.prompt}</h2>
+          {answered && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-extrabold text-leaf shadow-sm">
+              <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#FF8A1F]" />
+              <span>Đã chốt đáp án</span>
+            </span>
+          )}
         </div>
-        <div role="group" aria-label="Các đáp án" className="grid gap-3">
-          {order.map((optIndex, pos) => {
-            const isCorrect = optIndex === q.correctIndex
-            const isPicked = optIndex === selected
-            let tone = 'bg-white text-bark hover:bg-[#F1F8E9]'
-            if (answered && isCorrect) tone = 'bg-[#1B5E20] text-white ring-4 ring-[#A5D6A7]'
-            else if (answered && isPicked) tone = 'bg-[#FFEBEE] text-[#B71C1C] ring-4 ring-[#EF9A9A]'
-            else if (answered) tone = 'bg-white/60 text-ink/70'
-            return (
-              <button
-                key={optIndex}
-                type="button"
-                disabled={answered}
-                onClick={() => choose(optIndex)}
-                className={`flex items-center gap-3 min-h-[56px] w-full rounded-2xl px-4 py-3 text-left font-bold transition ${tone} disabled:cursor-default`}
-              >
-                <span
-                  aria-hidden="true"
-                  className="w-8 h-8 shrink-0 rounded-full bg-leaf-soft text-leaf flex items-center justify-center font-extrabold"
+
+        <div className="grid gap-6 md:grid-cols-2 md:items-center">
+          <div>
+            <h2 className="text-2xl md:text-[30px] leading-snug font-extrabold text-white">{q.prompt}</h2>
+          </div>
+          <div role="group" aria-label="Các đáp án" className="grid gap-3">
+            {order.map((optIndex, pos) => {
+              const isCorrect = optIndex === q.correctIndex
+              const isPicked = optIndex === selected
+              let tone = 'bg-white text-bark hover:bg-[#F1F8E9] shadow-[0_4px_0_rgba(0,0,0,0.12)]'
+              let badgeTone = 'bg-leaf-soft text-leaf'
+              if (answered && isCorrect) {
+                tone = 'bg-[#1B5E20] text-white ring-4 ring-[#A5D6A7] shadow-[0_4px_0_#0D3B12]'
+                badgeTone = 'bg-white text-[#1B5E20]'
+              } else if (answered && isPicked) {
+                tone = 'bg-[#FFEBEE] text-[#B71C1C] ring-4 ring-[#EF9A9A]'
+                badgeTone = 'bg-[#D32F2F] text-white'
+              } else if (answered) {
+                tone = 'bg-white/60 text-ink/70'
+                badgeTone = 'bg-white/70 text-ink/70'
+              }
+              return (
+                <button
+                  key={optIndex}
+                  type="button"
+                  disabled={answered}
+                  onClick={() => choose(optIndex)}
+                  className={`flex items-center gap-3 min-h-[58px] w-full rounded-2xl px-4 py-3 text-left font-bold transition ${tone} disabled:cursor-default`}
                 >
-                  {LETTERS[pos]}
-                </span>
-                <span>{q.options[optIndex]}</span>
-              </button>
-            )
-          })}
+                  <span
+                    aria-hidden="true"
+                    className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-extrabold ${badgeTone}`}
+                  >
+                    {LETTERS[pos]}
+                  </span>
+                  <span className="flex-1">
+                    <span className="block">{q.options[optIndex]}</span>
+                    {answered && isCorrect && (
+                      <span aria-hidden="true" className="block text-xs font-semibold text-[#DCEDC1] mt-0.5">
+                        Đáp án đúng
+                      </span>
+                    )}
+                    {answered && isPicked && !isCorrect && (
+                      <span aria-hidden="true" className="block text-xs font-semibold text-[#B71C1C]/80 mt-0.5">
+                        Lựa chọn của bạn
+                      </span>
+                    )}
+                  </span>
+                  {answered && isCorrect && (
+                    <span
+                      aria-hidden="true"
+                      data-testid="icon-correct"
+                      className="w-7 h-7 shrink-0 rounded-full bg-white text-[#1B5E20] flex items-center justify-center shadow-sm"
+                    >
+                      <CheckIcon className="w-4 h-4" />
+                    </span>
+                  )}
+                  {answered && isPicked && !isCorrect && (
+                    <span
+                      aria-hidden="true"
+                      data-testid="icon-wrong"
+                      className="w-7 h-7 shrink-0 rounded-full bg-[#D32F2F] text-white flex items-center justify-center shadow-sm"
+                    >
+                      <CrossIcon className="w-4 h-4" />
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
 
       {answered && (
-        <div ref={feedbackRef} role="status" className="rounded-[28px] bg-leaf-soft p-5 md:p-7 flex gap-4">
-          <span aria-hidden="true" className="text-3xl leading-none">
-            {selected === q.correctIndex ? '🌱' : '💡'}
+        <div ref={feedbackRef} role="status" className="rounded-[28px] bg-leaf-soft p-5 md:p-7 flex items-start gap-4">
+          <span
+            aria-hidden="true"
+            className="w-11 h-11 rounded-full bg-leaf text-white flex items-center justify-center shrink-0 shadow-[0_3px_0_#1B4D1F]"
+          >
+            {selected === q.correctIndex ? <LeafIcon className="w-5 h-5" /> : <LightbulbIcon className="w-5 h-5" />}
           </span>
           <div>
             <p className="text-lg md:text-xl font-extrabold text-leaf">
@@ -159,7 +232,8 @@ export function GamePage() {
       {answered && (
         <div className="flex justify-end">
           <button type="button" onClick={next} className={primaryBtn}>
-            {isLast ? 'Xem kết quả' : 'Câu tiếp'}
+            <span>{isLast ? 'Xem kết quả' : 'Câu tiếp'}</span>
+            <ArrowRightIcon className="w-5 h-5" />
           </button>
         </div>
       )}
@@ -169,30 +243,70 @@ export function GamePage() {
 
 function StartScreen({ onStart }: { onStart: () => void }) {
   return (
-    <div className={`${card} p-4 md:p-8`}>
-      <div className="rounded-[28px] bg-leaf p-6 md:p-10 grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
-        <div>
-          <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-bold tracking-wide text-[#DCEDC1]">
-            MINI-GAME ĐỐ VUI XANH
-          </span>
-          <h1 className="mt-4 text-4xl md:text-5xl font-extrabold text-white">Bạn có biết?</h1>
-          <p className="mt-2 text-lg font-bold text-[#C5E1A5]">Cây xanh & thời tiết thất thường ở Hà Nội</p>
-          <p className="mt-3 text-white/90 leading-relaxed">
-            5 câu hỏi về cách cây chống chọi với nắng gắt, ngập úng, rét đậm và bão. Hoàn thành lượt chơi để SHADE mọc
-            thêm 1 lá, mỗi câu đúng được +10 xu.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <span className="rounded-full bg-white px-4 py-2 text-sm font-bold text-leaf">🍃 +1 lá mỗi lượt</span>
-            <span className="rounded-full bg-white px-4 py-2 text-sm font-bold text-[#B7791F]">🪙 +10 xu mỗi câu đúng</span>
-          </div>
-        </div>
-        <Shade leaves={0} equipped={{}} className="w-44 md:w-56 mx-auto drop-shadow-xl" />
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-bold text-bark shadow-sm">
+          <FlameIcon className="w-4 h-4 text-[#FF8A1F]" />
+          <span>Chuỗi thử thách xanh: 3 ngày liên tiếp</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-bold text-ink shadow-sm">
+          <ClockIcon className="w-4 h-4 text-leaf" />
+          <span>Lượt chơi tự do hôm nay: 2/3</span>
+        </span>
       </div>
-      <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 px-1">
-        <p className="text-ink font-semibold">5 câu trắc nghiệm · khoảng 2 phút</p>
-        <button type="button" onClick={onStart} className={primaryBtn}>
-          Bắt đầu
-        </button>
+
+      <div className={`${card} p-4 md:p-8`}>
+        <div className="rounded-[28px] bg-leaf p-6 md:p-10 grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A0F399] px-3.5 py-1 text-xs font-extrabold tracking-wide text-[#005312]">
+              <GamepadIcon className="w-4 h-4" />
+              <span>MINI-GAME ĐỐ VUI XANH</span>
+            </span>
+            <h1 className="mt-4 text-4xl md:text-5xl font-extrabold text-white">Bạn có biết?</h1>
+            <p className="mt-2 text-lg font-bold text-[#DCEDC1]">Thử thách sinh thái & thời tiết Hà Nội</p>
+            <p className="mt-3 text-white/90 leading-relaxed">
+              5 câu hỏi về cây xanh và thời tiết thất thường ở Hà Nội. Hoàn thành lượt chơi để SHADE mọc thêm 1 lá, mỗi
+              câu đúng được +10 xu.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-leaf shadow-sm">
+                <LeafIcon className="w-4 h-4" />
+                <span>+1 lá mỗi lượt</span>
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-[#944A00] shadow-sm">
+                <CoinIcon className="w-4 h-4 text-[#B7791F]" />
+                <span>+10 xu mỗi câu đúng</span>
+              </span>
+            </div>
+          </div>
+          <Shade leaves={1} equipped={{ pot: 'pot-clay' }} className="w-44 md:w-56 mx-auto drop-shadow-xl" />
+        </div>
+        <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 px-1">
+          <div className="flex items-center gap-2.5 text-ink font-semibold">
+            <ClockIcon className="w-5 h-5 text-leaf shrink-0" />
+            <span>5 câu trắc nghiệm · Thời gian dự kiến ~2 phút</span>
+          </div>
+          <button type="button" onClick={onStart} className={primaryBtn}>
+            <span>Bắt đầu</span>
+            <ArrowRightIcon className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
+
+      <div className="rounded-[24px] bg-white/85 px-5 py-4 flex items-start gap-3 shadow-[0_8px_20px_-6px_rgba(74,52,38,0.08)]">
+        <span
+          aria-hidden="true"
+          className="w-9 h-9 rounded-full bg-[#FFE7A3] text-[#944A00] flex items-center justify-center shrink-0"
+        >
+          <LightbulbIcon className="w-5 h-5" />
+        </span>
+        <div>
+          <p className="text-xs font-extrabold text-bark">Mẹo Xanh Hà Nội Hôm Nay</p>
+          <p className="text-sm text-ink mt-0.5">
+            Cây sấu và cây xà cừ cổ thụ ở đường Phan Đình Phùng giúp nhiệt độ mặt đường giảm tới 4–6°C vào những ngày
+            nắng đỉnh điểm 40°C!
+          </p>
+        </div>
       </div>
     </div>
   )
@@ -212,30 +326,81 @@ function ResultScreen({
   const reward = roundReward(correct)
   const headline = correct >= 4 ? 'Xuất sắc!' : correct >= 2 ? 'Làm tốt lắm!' : 'Cảm ơn bạn đã chơi!'
   return (
-    <div className={`${card} max-w-[640px] mx-auto p-6 md:p-10 text-center`}>
-      <span className="inline-block rounded-full bg-leaf-soft px-4 py-1.5 font-bold text-leaf">{headline}</span>
-      <h1 className="mt-4 text-3xl md:text-4xl font-extrabold text-bark">{`Bạn trả lời đúng ${correct}/${ROUND_SIZE} câu`}</h1>
-      <p className="mt-2 text-ink">SHADE vừa mọc thêm một chiếc lá mới 🌱</p>
-      <div className="mt-6 rounded-[28px] bg-gradient-to-b from-[#FFF4E6] to-white py-4">
-        <Shade leaves={leaves} equipped={equipped} className="w-48 md:w-56 mx-auto" />
-      </div>
-      <div className="mt-6 grid grid-cols-2 gap-3 md:gap-4">
-        <div className="rounded-3xl bg-leaf-soft p-4 shadow-[0_4px_0_#A5D6A7]">
-          <p className="text-3xl font-extrabold text-leaf">{`+${reward.leaves} lá`}</p>
-          <p className="text-sm text-ink mt-1">Lá xanh cho SHADE</p>
+    <div className="space-y-4 max-w-[660px] mx-auto">
+      <div className={`${card} p-6 md:p-10 text-center`}>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-leaf-soft px-4 py-1.5 font-extrabold text-leaf">
+          <LeafIcon className="w-4 h-4" />
+          <span>{headline}</span>
+        </span>
+        <h1 className="mt-4 text-3xl md:text-4xl font-extrabold text-bark">{`Bạn trả lời đúng ${correct}/${ROUND_SIZE} câu`}</h1>
+        <p className="mt-2 text-ink">SHADE vừa mọc thêm một chiếc lá mới để che bóng cho góc phố!</p>
+
+        <div className="mt-6 rounded-[28px] bg-gradient-to-b from-[#FFF4E6] to-white py-4">
+          <Shade leaves={leaves} equipped={equipped} className="w-48 md:w-56 mx-auto" />
         </div>
-        <div className="rounded-3xl bg-[#FFF3C4] p-4 shadow-[0_4px_0_#F2CF6B]">
-          <p className="text-3xl font-extrabold text-[#B7791F]">{`+${reward.coins} xu`}</p>
-          <p className="text-sm text-ink mt-1">Dùng mua đồ trang trí</p>
+
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 text-left">
+          <div className="rounded-3xl bg-leaf-soft p-4 shadow-[0_4px_0_#A5D6A7] flex items-center gap-3.5">
+            <span
+              aria-hidden="true"
+              className="w-12 h-12 rounded-2xl bg-[#A0F399] text-leaf flex items-center justify-center shrink-0 shadow-[0_3px_0_#217128]"
+            >
+              <LeafIcon className="w-6 h-6" />
+            </span>
+            <div>
+              <p className="text-2xl md:text-3xl font-extrabold text-leaf">{`+${reward.leaves} lá`}</p>
+              <p className="text-xs sm:text-sm text-ink">Lá xanh cho SHADE</p>
+            </div>
+          </div>
+          <div className="rounded-3xl bg-[#FFF3C4] p-4 shadow-[0_4px_0_#F2CF6B] flex items-center gap-3.5">
+            <span
+              aria-hidden="true"
+              className="w-12 h-12 rounded-2xl bg-[#FFE087] text-[#944A00] flex items-center justify-center shrink-0 shadow-[0_3px_0_#CBA51F]"
+            >
+              <CoinIcon className="w-6 h-6" />
+            </span>
+            <div>
+              <p className="text-2xl md:text-3xl font-extrabold text-[#B7791F]">{`+${reward.coins} xu`}</p>
+              <p className="text-xs sm:text-sm text-ink">Dùng mua đồ trang trí</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-4 rounded-2xl bg-[#FFF1EA] px-4 py-2.5 flex flex-wrap items-center justify-center gap-3 text-xs font-bold text-ink">
+          <span className="inline-flex items-center gap-1">
+            <FlameIcon className="w-4 h-4 text-[#FF8A1F]" />
+            <span>Chuỗi xanh: 3 ngày liên tiếp</span>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>Campus rank: #14 ĐH Bách Khoa</span>
+        </div>
+
+        <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
+          <Link to="/" className={primaryBtn}>
+            <LeafIcon className="w-5 h-5" />
+            <span>Xem SHADE</span>
+          </Link>
+          <button type="button" onClick={onAgain} className={secondaryBtn}>
+            <ResetIcon className="w-5 h-5" />
+            <span>Chơi lượt mới</span>
+          </button>
         </div>
       </div>
-      <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
-        <Link to="/" className={primaryBtn}>
-          Xem SHADE
-        </Link>
-        <button type="button" onClick={onAgain} className={secondaryBtn}>
-          Chơi lượt mới
-        </button>
+
+      <div className="rounded-[24px] bg-white/85 px-5 py-4 flex items-start gap-3 shadow-[0_8px_20px_-6px_rgba(74,52,38,0.08)]">
+        <span
+          aria-hidden="true"
+          className="w-9 h-9 rounded-full bg-[#FFE7A3] text-[#944A00] flex items-center justify-center shrink-0"
+        >
+          <LightbulbIcon className="w-5 h-5" />
+        </span>
+        <div>
+          <p className="text-xs font-extrabold text-bark">Mẹo xanh phố thị hôm nay</p>
+          <p className="text-sm text-ink mt-0.5">
+            Hãy đem theo bình nước cá nhân khi lên giảng đường hoặc đi cà phê cùng nhóm để giảm rác nhựa làm nghẽn cống
+            rãnh mùa mưa Hà Nội!
+          </p>
+        </div>
       </div>
     </div>
   )
