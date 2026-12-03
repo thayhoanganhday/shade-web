@@ -1,4 +1,4 @@
-export const ROUND_SIZE = 5
+export const ROUND_SIZE = 10
 export const COINS_PER_CORRECT = 10
 
 export function roundReward(correct: number): { leaves: 1; coins: number } {
