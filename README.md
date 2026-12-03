@@ -1,8 +1,8 @@
-# SHADE (Bóng): website chiến dịch của Aura Farmers
+# Keep The SHADE: website chiến dịch của Aura Farmers
 
 Website demo cho chiến dịch **SHADE (Bóng)** về thời tiết thất thường ở Hà Nội. Người chơi trả lời câu hỏi về cách bảo vệ cây xanh. Mỗi lượt chơi xong, cây SHADE mọc thêm một lá, còn xu kiếm được dùng để mua đồ trang trí cho SHADE.
 
-- **Web đang chạy:** https://shade-web-phi.vercel.app
+- **Web đang chạy:** https://keep-the-shade-web-phi.vercel.app
 - **Bản thiết kế (luật chơi, nội dung):** [`docs/superpowers/specs/2026-11-30-shade-website-design.md`](docs/superpowers/specs/2026-11-30-shade-website-design.md)
 - **Màn hình thiết kế Stitch:** [`design/stitch/`](design/stitch/)
 
