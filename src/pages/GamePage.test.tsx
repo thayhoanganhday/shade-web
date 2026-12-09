@@ -29,34 +29,45 @@ function optionButton(text: string) {
 
 const stored = () => JSON.parse(localStorage.getItem('shade:v1')!)
 
+const DIFFICULTY_LABEL = { easy: 'Dễ', medium: 'Vừa', hard: 'Khó' } as const
+
 async function playRound(user: ReturnType<typeof userEvent.setup>, answerCorrect = true) {
   const seen: string[] = []
-  for (let i = 0; i < 5; i++) {
-    expect(screen.getByText(`Câu ${i + 1}/5`)).toBeInTheDocument()
+  for (let i = 0; i < 10; i++) {
+    expect(screen.getByText(`Câu ${i + 1}/10`)).toBeInTheDocument()
     const q = currentQuestion()
+    expect(screen.getByText(DIFFICULTY_LABEL[q.difficulty])).toBeInTheDocument()
     seen.push(q.id)
     const pick = answerCorrect ? q.correctIndex : (q.correctIndex + 1) % 4
     await user.click(optionButton(q.options[pick]))
-    await user.click(screen.getByRole('button', { name: i < 4 ? 'Câu tiếp' : 'Xem kết quả' }))
+    await user.click(screen.getByRole('button', { name: i < 9 ? 'Câu tiếp' : 'Xem kết quả' }))
   }
   return seen
 }
 
 describe('GamePage', () => {
-  it('chơi hết 5 câu thì +1 lá và hiện xu đúng', async () => {
+  it('chơi hết 10 câu theo thứ tự Dễ → Vừa → Khó thì +1 lá và hiện xu đúng', async () => {
     const user = userEvent.setup()
     renderGame()
     await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
     const q = currentQuestion()
+    expect(screen.getByText(DIFFICULTY_LABEL[q.difficulty])).toBeInTheDocument()
     await user.click(optionButton(q.options[q.correctIndex]))
     expect(screen.getByRole('status')).toHaveTextContent(/Chính xác/)
     await user.click(screen.getByRole('button', { name: 'Câu tiếp' }))
-    for (let i = 1; i < 5; i++) {
+    const seen = [q.id]
+    for (let i = 1; i < 10; i++) {
+      expect(screen.getByText(`Câu ${i + 1}/10`)).toBeInTheDocument()
       const qi = currentQuestion()
+      expect(screen.getByText(DIFFICULTY_LABEL[qi.difficulty])).toBeInTheDocument()
+      seen.push(qi.id)
       await user.click(optionButton(qi.options[qi.correctIndex]))
-      await user.click(screen.getByRole('button', { name: i < 4 ? 'Câu tiếp' : 'Xem kết quả' }))
+      await user.click(screen.getByRole('button', { name: i < 9 ? 'Câu tiếp' : 'Xem kết quả' }))
     }
-    expect(screen.getByText('Bạn trả lời đúng 5/5 câu')).toBeInTheDocument()
+    expect(seen.slice(0, 3).every((id) => id.startsWith('E'))).toBe(true)
+    expect(seen.slice(3, 8).every((id) => id.startsWith('M'))).toBe(true)
+    expect(seen.slice(8, 10).every((id) => id.startsWith('H'))).toBe(true)
+    expect(screen.getByText('Bạn trả lời đúng 10/10 câu')).toBeInTheDocument()
     expect(screen.getByText('+1 lá')).toBeInTheDocument()
     expect(screen.getByText('+50 xu')).toBeInTheDocument()
     expect(stored()).toMatchObject({ leaves: 1, coins: 50 })
@@ -90,7 +101,7 @@ describe('GamePage', () => {
     const user = userEvent.setup()
     renderGame()
     await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 9; i++) {
       const q = currentQuestion()
       await user.click(optionButton(q.options[q.correctIndex]))
       await user.click(screen.getByRole('button', { name: 'Câu tiếp' }))

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { QUESTION_IDS } from '../content/questions'
+import { QUESTION_IDS_BY_DIFFICULTY } from '../content/questions'
 import { getShopItem } from '../content/shopItems'
 import { applyRoundResult, buyItem, startRound, toggleEquip } from './progress'
 import { initialProgress } from './storage'
@@ -7,14 +7,17 @@ import { initialProgress } from './storage'
 const item = (id: string) => getShopItem(id)!
 
 describe('progress', () => {
-  it('startRound rút 5 câu khỏi bộ bài ngay', () => {
-    const { progress, roundIds } = startRound(initialProgress(), QUESTION_IDS)
-    expect(roundIds).toHaveLength(5)
-    expect(progress.deck).toHaveLength(10)
+  it('startRound rút 10 câu (3 Dễ → 5 Vừa → 2 Khó) khỏi bộ bài ngay', () => {
+    const { progress, roundIds } = startRound(initialProgress(), QUESTION_IDS_BY_DIFFICULTY)
+    expect(roundIds).toHaveLength(10)
+    expect(roundIds.slice(0, 3).every((id) => id.startsWith('E'))).toBe(true)
+    expect(roundIds.slice(3, 8).every((id) => id.startsWith('M'))).toBe(true)
+    expect(roundIds.slice(8, 10).every((id) => id.startsWith('H'))).toBe(true)
+    expect(progress.deck).toHaveLength(40)
     for (const id of roundIds) expect(progress.deck).not.toContain(id)
   })
-  it('applyRoundResult cộng 1 lá và 10 xu/câu', () => {
-    expect(applyRoundResult(initialProgress(), 3)).toMatchObject({ leaves: 1, coins: 30 })
+  it('applyRoundResult cộng 1 lá và 5 xu/câu', () => {
+    expect(applyRoundResult(initialProgress(), 6)).toMatchObject({ leaves: 1, coins: 30 })
   })
   it('thiếu xu → từ chối, báo số thiếu', () => {
     expect(buyItem({ ...initialProgress(), coins: 20 }, item('pot-clay'))).toEqual({

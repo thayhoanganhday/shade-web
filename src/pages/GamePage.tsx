@@ -17,7 +17,7 @@ import { getQuestion } from '../content/questions'
 import { shuffle } from '../game/deck'
 import { COINS_PER_CORRECT, ROUND_SIZE, roundReward } from '../game/rewards'
 import { useProgress } from '../state/ProgressContext'
-import type { Question } from '../types'
+import type { Difficulty, Question } from '../types'
 
 type Round = {
   questions: Question[]
@@ -30,6 +30,11 @@ type Phase =
   | { kind: 'result'; correct: number }
 
 const LETTERS = ['A', 'B', 'C', 'D']
+const DIFFICULTY_META: Record<Difficulty, { label: string; className: string }> = {
+  easy: { label: 'Dễ', className: 'bg-[#A0F399] text-[#005312]' },
+  medium: { label: 'Vừa', className: 'bg-[#FFE7A3] text-[#944A00]' },
+  hard: { label: 'Khó', className: 'bg-[#FFCDD2] text-[#B71C1C]' },
+}
 const card = 'rounded-[28px] bg-white/95 shadow-[0_12px_32px_-4px_rgba(74,52,38,0.10)]'
 const primaryBtn =
   'inline-flex items-center justify-center gap-2 min-h-[52px] px-7 rounded-full bg-[#FF8A1F] text-white text-lg font-extrabold shadow-[0_5px_0_#C25E00] hover:brightness-105 active:translate-y-[3px] active:shadow-[0_2px_0_#C25E00] transition'
@@ -128,10 +133,17 @@ export function GamePage() {
 
       <div className="rounded-[32px] bg-leaf p-5 md:p-8 shadow-[0_14px_36px_-6px_rgba(27,77,31,0.45)] space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold tracking-wide text-[#DCEDC1]">
-            <GamepadIcon className="w-4 h-4" />
-            <span>MINI-GAME ĐỐ VUI XANH</span>
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold tracking-wide text-[#DCEDC1]">
+              <GamepadIcon className="w-4 h-4" />
+              <span>MINI-GAME ĐỐ VUI XANH</span>
+            </span>
+            <span
+              className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold shadow-sm ${DIFFICULTY_META[q.difficulty].className}`}
+            >
+              {DIFFICULTY_META[q.difficulty].label}
+            </span>
+          </div>
           {answered && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-extrabold text-leaf shadow-sm">
               <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#FF8A1F]" />
@@ -265,8 +277,7 @@ function StartScreen({ onStart }: { onStart: () => void }) {
             <h1 className="mt-4 text-4xl md:text-5xl font-extrabold text-white">Bạn có biết?</h1>
             <p className="mt-2 text-lg font-bold text-[#DCEDC1]">Thử thách sinh thái & thời tiết Hà Nội</p>
             <p className="mt-3 text-white/90 leading-relaxed">
-              5 câu hỏi về cây xanh và thời tiết thất thường ở Hà Nội. Hoàn thành lượt chơi để SHADE mọc thêm 1 lá, mỗi
-              câu đúng được +10 xu.
+              {`${ROUND_SIZE} câu hỏi về cây xanh và thời tiết thất thường ở Hà Nội. Hoàn thành lượt chơi để SHADE mọc thêm 1 lá, mỗi câu đúng được +${COINS_PER_CORRECT} xu.`}
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-leaf shadow-sm">
@@ -275,7 +286,7 @@ function StartScreen({ onStart }: { onStart: () => void }) {
               </span>
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-[#944A00] shadow-sm">
                 <CoinIcon className="w-4 h-4 text-[#B7791F]" />
-                <span>+10 xu mỗi câu đúng</span>
+                <span>{`+${COINS_PER_CORRECT} xu mỗi câu đúng`}</span>
               </span>
             </div>
           </div>
@@ -284,7 +295,7 @@ function StartScreen({ onStart }: { onStart: () => void }) {
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 px-1">
           <div className="flex items-center gap-2.5 text-ink font-semibold">
             <ClockIcon className="w-5 h-5 text-leaf shrink-0" />
-            <span>5 câu trắc nghiệm · Thời gian dự kiến ~2 phút</span>
+            <span>{`${ROUND_SIZE} câu trắc nghiệm · Thời gian dự kiến ~3–4 phút`}</span>
           </div>
           <button type="button" onClick={onStart} className={primaryBtn}>
             <span>Bắt đầu</span>
@@ -324,7 +335,7 @@ function ResultScreen({
   onAgain: () => void
 }) {
   const reward = roundReward(correct)
-  const headline = correct >= 4 ? 'Xuất sắc!' : correct >= 2 ? 'Làm tốt lắm!' : 'Cảm ơn bạn đã chơi!'
+  const headline = correct >= 8 ? 'Xuất sắc!' : correct >= 5 ? 'Làm tốt lắm!' : 'Cảm ơn bạn đã chơi!'
   return (
     <div className="space-y-4 max-w-[660px] mx-auto">
       <div className={`${card} p-6 md:p-10 text-center`}>

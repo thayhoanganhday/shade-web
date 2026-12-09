@@ -1,6 +1,6 @@
-import { drawRound } from '../game/deck'
-import { ROUND_SIZE, roundReward } from '../game/rewards'
-import type { Progress, ShopItem } from '../types'
+import { drawBalancedRound, ROUND_COMPOSITION } from '../game/deck'
+import { roundReward } from '../game/rewards'
+import type { Difficulty, Progress, ShopItem } from '../types'
 
 export type BuyResult =
   | { ok: true; progress: Progress }
@@ -9,10 +9,10 @@ export type BuyResult =
 
 export function startRound(
   p: Progress,
-  allIds: readonly string[],
+  idsByDifficulty: Record<Difficulty, readonly string[]>,
   rng?: () => number,
 ): { progress: Progress; roundIds: string[] } {
-  const { roundIds, deck } = drawRound(p.deck, allIds, ROUND_SIZE, rng)
+  const { roundIds, deck } = drawBalancedRound(p.deck, idsByDifficulty, ROUND_COMPOSITION, rng)
   return { progress: { ...p, deck }, roundIds }
 }
 

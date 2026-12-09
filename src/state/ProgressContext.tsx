@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
-import { QUESTION_IDS } from '../content/questions'
+import { QUESTION_IDS_BY_DIFFICULTY } from '../content/questions'
 import { getShopItem } from '../content/shopItems'
 import type { Progress } from '../types'
 import * as logic from './progress'
@@ -31,7 +31,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const startRound = useCallback(() => {
-    const { progress: next, roundIds } = logic.startRound(current.current, QUESTION_IDS)
+    const { progress: next, roundIds } = logic.startRound(current.current, QUESTION_IDS_BY_DIFFICULTY)
     activeRound.current = roundIds
     commit(next)
     return roundIds

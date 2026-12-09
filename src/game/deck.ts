@@ -1,3 +1,13 @@
+import type { Difficulty } from '../types'
+
+export const DIFFICULTY_ORDER: readonly Difficulty[] = ['easy', 'medium', 'hard']
+
+export const ROUND_COMPOSITION: Record<Difficulty, number> = {
+  easy: 3,
+  medium: 5,
+  hard: 2,
+}
+
 export function shuffle<T>(items: readonly T[], rng: () => number = Math.random): T[] {
   const out = [...items]
   for (let i = out.length - 1; i > 0; i--) {
@@ -27,4 +37,26 @@ export function drawRound(
     rest = refill.slice(needed)
   }
   return { roundIds, deck: rest }
+}
+
+/**
+ * Rút một lượt chơi cân bằng theo từng nhóm độ khó (mặc định 3 Dễ → 5 Vừa → 2 Khó).
+ * Các câu trong mỗi nhóm được rút ngẫu nhiên không lặp; thứ tự kết quả luôn tăng dần Dễ → Vừa → Khó.
+ */
+export function drawBalancedRound(
+  deck: readonly string[],
+  idsByDifficulty: Record<Difficulty, readonly string[]>,
+  composition: Record<Difficulty, number> = ROUND_COMPOSITION,
+  rng: () => number = Math.random,
+): { roundIds: string[]; deck: string[] } {
+  const roundIds: string[] = []
+  const nextDeck: string[] = []
+
+  for (const diff of DIFFICULTY_ORDER) {
+    const drawn = drawRound(deck, idsByDifficulty[diff], composition[diff], rng)
+    roundIds.push(...drawn.roundIds)
+    nextDeck.push(...drawn.deck)
+  }
+
+  return { roundIds, deck: nextDeck }
 }

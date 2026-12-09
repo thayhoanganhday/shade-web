@@ -1,5 +1,8 @@
+export type Difficulty = 'easy' | 'medium' | 'hard'
+
 export type Question = {
   id: string
+  difficulty: Difficulty
   prompt: string
   options: [string, string, string, string]
   correctIndex: 0 | 1 | 2 | 3

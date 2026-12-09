@@ -17,8 +17,8 @@ describe('ProgressContext', () => {
     act(() => { second = h.result.current.finishRound(4) })
     expect(first).toBe(true)
     expect(second).toBe(false)
-    expect(h.result.current.progress).toMatchObject({ leaves: 1, coins: 40 })
-    expect(JSON.parse(localStorage.getItem('shade:v1')!)).toMatchObject({ leaves: 1, coins: 40 })
+    expect(h.result.current.progress).toMatchObject({ leaves: 1, coins: 20 })
+    expect(JSON.parse(localStorage.getItem('shade:v1')!)).toMatchObject({ leaves: 1, coins: 20 })
   })
 
   it('F5 giữa lượt: không thưởng, lượt sau không lặp câu', () => {
@@ -28,7 +28,7 @@ describe('ProgressContext', () => {
     h.unmount()
     const h2 = renderProvider()
     let rewarded = true
-    act(() => { rewarded = h2.result.current.finishRound(5) })
+    act(() => { rewarded = h2.result.current.finishRound(10) })
     expect(rewarded).toBe(false)
     let second: string[] = []
     act(() => { second = h2.result.current.startRound() })
