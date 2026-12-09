@@ -30,13 +30,25 @@ function optionButton(text: string) {
 const stored = () => JSON.parse(localStorage.getItem('shade:v1')!)
 
 const DIFFICULTY_LABEL = { easy: 'Dễ', medium: 'Vừa', hard: 'Khó' } as const
+const DIFFICULTY_CARD_BG = {
+  easy: 'bg-leaf',
+  medium: 'bg-[#F3DCAB]',
+  hard: 'bg-[#B91C1C]',
+} as const
+
+function expectDifficultyCard(difficulty: keyof typeof DIFFICULTY_CARD_BG) {
+  expect(screen.getByText(DIFFICULTY_LABEL[difficulty])).toBeInTheDocument()
+  const card = screen.getByTestId('question-card')
+  expect(card).toHaveAttribute('data-difficulty', difficulty)
+  expect(card).toHaveClass(DIFFICULTY_CARD_BG[difficulty])
+}
 
 async function playRound(user: ReturnType<typeof userEvent.setup>, answerCorrect = true) {
   const seen: string[] = []
   for (let i = 0; i < 10; i++) {
     expect(screen.getByText(`Câu ${i + 1}/10`)).toBeInTheDocument()
     const q = currentQuestion()
-    expect(screen.getByText(DIFFICULTY_LABEL[q.difficulty])).toBeInTheDocument()
+    expectDifficultyCard(q.difficulty)
     seen.push(q.id)
     const pick = answerCorrect ? q.correctIndex : (q.correctIndex + 1) % 4
     await user.click(optionButton(q.options[pick]))
@@ -51,7 +63,7 @@ describe('GamePage', () => {
     renderGame()
     await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
     const q = currentQuestion()
-    expect(screen.getByText(DIFFICULTY_LABEL[q.difficulty])).toBeInTheDocument()
+    expectDifficultyCard(q.difficulty)
     await user.click(optionButton(q.options[q.correctIndex]))
     expect(screen.getByRole('status')).toHaveTextContent(/Chính xác/)
     await user.click(screen.getByRole('button', { name: 'Câu tiếp' }))
@@ -59,7 +71,7 @@ describe('GamePage', () => {
     for (let i = 1; i < 10; i++) {
       expect(screen.getByText(`Câu ${i + 1}/10`)).toBeInTheDocument()
       const qi = currentQuestion()
-      expect(screen.getByText(DIFFICULTY_LABEL[qi.difficulty])).toBeInTheDocument()
+      expectDifficultyCard(qi.difficulty)
       seen.push(qi.id)
       await user.click(optionButton(qi.options[qi.correctIndex]))
       await user.click(screen.getByRole('button', { name: i < 9 ? 'Câu tiếp' : 'Xem kết quả' }))

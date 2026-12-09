@@ -29,11 +29,49 @@ type Phase =
   | { kind: 'question'; round: Round; index: number; selected: number | null; correct: number }
   | { kind: 'result'; correct: number }
 
+type DifficultyStyle = {
+  label: string
+  cardClass: string
+  promptClass: string
+  tagClass: string
+  badgeClass: string
+  answeredTagClass: string
+  optionHoverClass: string
+  optionBadgeClass: string
+}
+
 const LETTERS = ['A', 'B', 'C', 'D']
-const DIFFICULTY_META: Record<Difficulty, { label: string; className: string }> = {
-  easy: { label: 'Dễ', className: 'bg-[#A0F399] text-[#005312]' },
-  medium: { label: 'Vừa', className: 'bg-[#FFE7A3] text-[#944A00]' },
-  hard: { label: 'Khó', className: 'bg-[#FFCDD2] text-[#B71C1C]' },
+const DIFFICULTY_META: Record<Difficulty, DifficultyStyle> = {
+  easy: {
+    label: 'Dễ',
+    cardClass: 'bg-leaf shadow-[0_14px_36px_-6px_rgba(27,77,31,0.45)]',
+    promptClass: 'text-white',
+    tagClass: 'bg-white/15 text-[#DCEDC1]',
+    badgeClass: 'bg-[#A0F399] text-[#005312]',
+    answeredTagClass: 'bg-white text-leaf',
+    optionHoverClass: 'hover:bg-[#F1F8E9]',
+    optionBadgeClass: 'bg-leaf-soft text-leaf',
+  },
+  medium: {
+    label: 'Vừa',
+    cardClass: 'bg-[#F3DCAB] ring-1 ring-[#D9B675]/70 shadow-[0_14px_36px_-6px_rgba(148,74,0,0.18)]',
+    promptClass: 'text-bark',
+    tagClass: 'bg-[#4A3426]/10 text-bark',
+    badgeClass: 'bg-[#944A00] text-[#FFF8E7]',
+    answeredTagClass: 'bg-white text-[#944A00]',
+    optionHoverClass: 'hover:bg-[#FFF9EB]',
+    optionBadgeClass: 'bg-[#FFF3C4] text-[#944A00]',
+  },
+  hard: {
+    label: 'Khó',
+    cardClass: 'bg-[#B91C1C] shadow-[0_14px_36px_-6px_rgba(127,29,29,0.45)]',
+    promptClass: 'text-white',
+    tagClass: 'bg-white/15 text-[#FFEBEE]',
+    badgeClass: 'bg-[#FFCDD2] text-[#8E0000]',
+    answeredTagClass: 'bg-white text-[#B71C1C]',
+    optionHoverClass: 'hover:bg-[#FFF5F5]',
+    optionBadgeClass: 'bg-[#FFEBEE] text-[#B71C1C]',
+  },
 }
 const card = 'rounded-[28px] bg-white/95 shadow-[0_12px_32px_-4px_rgba(74,52,38,0.10)]'
 const primaryBtn =
@@ -84,6 +122,7 @@ export function GamePage() {
 
   const { round, index, selected } = phase
   const q = round.questions[index]
+  const diffMeta = DIFFICULTY_META[q.difficulty]
   const order = round.orders[index]
   const answered = selected !== null
   const isLast = index === round.questions.length - 1
@@ -131,21 +170,29 @@ export function GamePage() {
         </div>
       </div>
 
-      <div className="rounded-[32px] bg-leaf p-5 md:p-8 shadow-[0_14px_36px_-6px_rgba(27,77,31,0.45)] space-y-5">
+      <div
+        data-testid="question-card"
+        data-difficulty={q.difficulty}
+        className={`rounded-[32px] p-5 md:p-8 space-y-5 transition-colors duration-300 ${diffMeta.cardClass}`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold tracking-wide text-[#DCEDC1]">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold tracking-wide ${diffMeta.tagClass}`}
+            >
               <GamepadIcon className="w-4 h-4" />
               <span>MINI-GAME ĐỐ VUI XANH</span>
             </span>
             <span
-              className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold shadow-sm ${DIFFICULTY_META[q.difficulty].className}`}
+              className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold shadow-sm ${diffMeta.badgeClass}`}
             >
-              {DIFFICULTY_META[q.difficulty].label}
+              {diffMeta.label}
             </span>
           </div>
           {answered && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-extrabold text-leaf shadow-sm">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-extrabold shadow-sm ${diffMeta.answeredTagClass}`}
+            >
               <span aria-hidden="true" className="w-2 h-2 rounded-full bg-[#FF8A1F]" />
               <span>Đã chốt đáp án</span>
             </span>
@@ -154,14 +201,14 @@ export function GamePage() {
 
         <div className="grid gap-6 md:grid-cols-2 md:items-center">
           <div>
-            <h2 className="text-2xl md:text-[30px] leading-snug font-extrabold text-white">{q.prompt}</h2>
+            <h2 className={`text-2xl md:text-[30px] leading-snug font-extrabold ${diffMeta.promptClass}`}>{q.prompt}</h2>
           </div>
           <div role="group" aria-label="Các đáp án" className="grid gap-3">
             {order.map((optIndex, pos) => {
               const isCorrect = optIndex === q.correctIndex
               const isPicked = optIndex === selected
-              let tone = 'bg-white text-bark hover:bg-[#F1F8E9] shadow-[0_4px_0_rgba(0,0,0,0.12)]'
-              let badgeTone = 'bg-leaf-soft text-leaf'
+              let tone = `bg-white text-bark ${diffMeta.optionHoverClass} shadow-[0_4px_0_rgba(0,0,0,0.12)]`
+              let badgeTone = diffMeta.optionBadgeClass
               if (answered && isCorrect) {
                 tone = 'bg-[#1B5E20] text-white ring-4 ring-[#A5D6A7] shadow-[0_4px_0_#0D3B12]'
                 badgeTone = 'bg-white text-[#1B5E20]'
