@@ -37,10 +37,33 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="relative z-10 w-full max-w-[1080px] mx-auto px-4 md:px-10 pb-24 md:pb-8">
-        <div className="rounded-3xl bg-white/80 px-6 py-4 text-center text-sm font-medium text-ink shadow-[0_8px_24px_-4px_rgba(74,52,38,0.08)]">
-          SHADE (Bóng) · Aura Farmers
-        </div>
+      <footer className="relative z-10 w-full max-w-[1080px] mx-auto px-4 md:px-10 pt-2 pb-24 md:pb-8 bg-transparent text-center">
+        <p className="text-sm md:text-base font-bold text-ink">
+          Keep The SHADE - Aura Farmers
+        </p>
+        <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs md:text-sm font-medium text-ink/90">
+          <span>
+            Email:{' '}
+            <a
+              href="mailto:keeptheshade@gmail.com"
+              className="underline-offset-2 hover:text-leaf hover:underline transition-colors"
+            >
+              keeptheshade@gmail.com
+            </a>
+          </span>
+          <span aria-hidden="true" className="hidden sm:inline">
+            ·
+          </span>
+          <span>
+            Số điện thoại:{' '}
+            <a
+              href="tel:0773208956"
+              className="underline-offset-2 hover:text-leaf hover:underline transition-colors"
+            >
+              0773208956
+            </a>
+          </span>
+        </p>
       </footer>
     </div>
   )
