@@ -17,11 +17,16 @@ const renderAbout = () =>
   )
 
 describe('AboutPage', () => {
-  it('hiện đủ 5 mục và tên 4 thành viên', () => {
+  it('hiện đủ 4 mục nội dung và 2 nút chuyển hướng cuối trang', () => {
     renderAbout()
-    for (const s of ABOUT_SECTIONS) expect(screen.getByRole('heading', { name: s.heading })).toBeInTheDocument()
-    for (const n of ['Phương Linh', 'Gia Hân', 'Minh Khuê', 'Thanh Vân'])
-      expect(screen.getAllByText(new RegExp(n)).length).toBeGreaterThan(0)
+    for (const s of ABOUT_SECTIONS) {
+      expect(screen.getByRole('heading', { name: s.heading })).toBeInTheDocument()
+    }
+    expect(screen.getByRole('button', { name: /Khám phá Bản đồ Bóng Mát/i })).toBeDisabled()
+    expect(screen.getByRole('link', { name: /Thử thách kiến thức cùng SHADE/i })).toHaveAttribute(
+      'href',
+      '/tro-choi',
+    )
   })
 
   it('Chơi lại từ đầu: huỷ thì giữ, xác nhận thì xoá', async () => {
