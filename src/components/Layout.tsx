@@ -28,7 +28,7 @@ export function Layout({ children }: { children: ReactNode }) {
       </div>
 
       <header className="relative z-40 w-full max-w-[1080px] mx-auto px-4 md:px-10 pt-3 md:pt-4">
-        <div className="h-16 md:h-20 px-4 md:px-6 flex items-center justify-between rounded-3xl bg-white/85 md:backdrop-blur-md shadow-[0_12px_32px_-4px_rgba(74,52,38,0.08)]">
+        <div className="h-16 md:h-20 px-4 md:px-6 flex items-center justify-between rounded-3xl bg-white/85 lg:backdrop-blur-md shadow-[0_12px_32px_-4px_rgba(74,52,38,0.08)]">
           <Link to="/" className="flex items-center group shrink-0">
             <img
               src={logoImg}
@@ -46,16 +46,16 @@ export function Layout({ children }: { children: ReactNode }) {
       </main>
 
       <footer className="relative z-10 w-full bg-white/90 backdrop-blur-md border-t border-white/70 shadow-[0_-8px_30px_rgba(74,52,38,0.06)]">
-        <div className="max-w-[1080px] mx-auto px-4 md:px-10 pt-6 pb-24 md:py-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="max-w-[1080px] mx-auto px-4 md:px-10 pt-6 pb-24 lg:py-8 flex flex-col lg:flex-row items-center justify-between gap-6">
           <Link to="/" className="shrink-0">
             <img
               src={logoImg}
               alt="Keep The SHADE"
-              className="h-14 md:h-20 w-auto object-contain"
+              className="h-14 lg:h-20 w-auto object-contain"
             />
           </Link>
 
-          <div className="flex flex-col items-center md:items-start gap-2.5 text-sm md:text-base font-medium text-ink">
+          <div className="flex flex-col items-center lg:items-start gap-2.5 text-sm md:text-base font-medium text-ink">
             <a
               href="tel:0773208956"
               className="inline-flex items-center gap-2.5 hover:text-leaf transition-colors"
