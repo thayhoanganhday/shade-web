@@ -22,7 +22,10 @@ describe('AboutPage', () => {
     for (const s of ABOUT_SECTIONS) {
       expect(screen.getByRole('heading', { name: s.heading })).toBeInTheDocument()
     }
-    expect(screen.getByRole('button', { name: /Khám phá Bản đồ Bóng Mát/i })).toBeDisabled()
+    expect(screen.getByRole('link', { name: /Khám phá Bản đồ Bóng Mát/i })).toHaveAttribute(
+      'href',
+      '/ban-do',
+    )
     expect(screen.getByRole('link', { name: /Thử thách kiến thức cùng SHADE/i })).toHaveAttribute(
       'href',
       '/tro-choi',

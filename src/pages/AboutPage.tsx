@@ -86,17 +86,12 @@ export function AboutPage() {
 
       <section className="pt-2 flex flex-col items-center gap-4">
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full">
-          <button
-            type="button"
-            disabled
-            aria-disabled="true"
-            className="w-full sm:w-auto min-h-[48px] px-6 rounded-full bg-white/45 border border-white/60 text-bark font-bold text-sm md:text-base flex items-center justify-center gap-2 cursor-not-allowed opacity-85"
+          <Link
+            to="/ban-do"
+            className="w-full sm:w-auto min-h-[48px] px-6 rounded-full bg-white/80 border border-white text-bark font-extrabold text-sm md:text-base flex items-center justify-center hover:bg-white transition"
           >
-            <span>Khám phá Bản đồ Bóng Mát</span>
-            <span className="rounded-full bg-[#FFE0CC] px-2.5 py-0.5 text-[11px] font-extrabold text-bark">
-              Sắp ra mắt
-            </span>
-          </button>
+            Khám phá Bản đồ Bóng Mát
+          </Link>
 
           <Link
             to="/tro-choi"

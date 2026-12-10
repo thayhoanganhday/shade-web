@@ -4,6 +4,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Trang chủ', end: true, icon: 'home' },
   { to: '/tro-choi', label: 'Trò chơi', end: false, icon: 'quiz' },
   { to: '/ve-chung-toi', label: 'Về chúng tôi', end: false, icon: 'info' },
+  { to: '/ban-do', label: 'Bản đồ Bóng Mát', end: false, icon: 'map' },
 ] as const
 
 function NavIcon({ name }: { name: (typeof NAV_ITEMS)[number]['icon'] | 'map' }) {
@@ -48,7 +49,7 @@ export function NavBar() {
           end={item.end}
           className={({ isActive }) =>
             [
-              'min-h-[44px] lg:min-h-0 px-2.5 py-1.5 lg:px-4 lg:py-2 rounded-2xl lg:rounded-full flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-1.5 text-[11px] lg:text-[15px] font-bold transition-all whitespace-nowrap',
+              'min-h-[44px] lg:min-h-0 px-2 py-1.5 lg:px-3.5 xl:px-4 lg:py-2 rounded-2xl lg:rounded-full flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-1.5 text-[10px] sm:text-[11px] lg:text-[14px] xl:text-[15px] font-bold transition-all whitespace-nowrap',
               isActive
                 ? 'bg-leaf text-white shadow-[0_3px_0_#1B4D1F]'
                 : 'text-ink hover:text-bark hover:bg-[#ffdbc7]/60',
@@ -59,17 +60,6 @@ export function NavBar() {
           <span>{item.label}</span>
         </NavLink>
       ))}
-
-      <span
-        aria-disabled="true"
-        className="relative min-h-[44px] lg:min-h-0 px-2 py-1.5 lg:pl-3.5 lg:pr-2.5 lg:py-2 rounded-2xl lg:rounded-full flex flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-1.5 text-[11px] lg:text-[15px] font-bold text-ink opacity-50 cursor-not-allowed select-none whitespace-nowrap"
-      >
-        <NavIcon name="map" />
-        <span>Bản đồ</span>
-        <span className="px-1.5 py-0.5 rounded-full bg-[#ffdbc7] text-bark text-[9px] lg:text-[11px] font-bold leading-none">
-          Sắp ra mắt
-        </span>
-      </span>
     </nav>
   )
 }
