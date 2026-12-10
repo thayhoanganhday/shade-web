@@ -1,29 +1,31 @@
 import type { ReactNode } from 'react'
+import shadeBaseImg from '../assets/shade-base.png'
 import { overflowLeaves, visibleLeaves } from '../lib/leaves'
 import type { Slot } from '../types'
 
 // Hệ toạ độ chung: viewBox 0 0 240 280. Góc lá: 0 = hướng lên.
+// Căn theo các đầu cành thực tế của shade-base.png (x: 10..230, y: 42..228).
 const LEAF_SLOTS: Array<[x: number, y: number, angle: number]> = [
-  [120, 62, 0],
-  [76, 80, -42],
-  [164, 80, 42],
-  [96, 66, -20],
-  [144, 66, 20],
-  [64, 108, -72],
-  [176, 108, 72],
-  [100, 96, -14],
-  [140, 96, 14],
-  [84, 52, -32],
-  [156, 52, 32],
-  [120, 112, 0],
+  [128, 48, 8],
+  [79, 70, -14],
+  [175, 78, 42],
+  [98, 86, -38],
+  [156, 98, 46],
+  [48, 84, -46],
+  [196, 94, 58],
+  [36, 94, -56],
+  [182, 92, 32],
+  [72, 102, -52],
+  [132, 68, 24],
+  [112, 94, -22],
 ]
 
 const FLOWER_SPOTS: Array<[number, number]> = [
-  [86, 74],
-  [154, 74],
-  [120, 50],
-  [98, 106],
-  [142, 106],
+  [82, 76],
+  [168, 84],
+  [128, 52],
+  [54, 90],
+  [188, 96],
 ]
 
 function Leaf({ x, y, angle, index }: { x: number; y: number; angle: number; index: number }) {
@@ -175,69 +177,24 @@ export function Shade({ leaves, equipped, className }: Props) {
       {equipped.background && <ItemArt id={equipped.background} />}
 
       {/* Bóng đổ dưới chân */}
-      <ellipse cx={120} cy={266} rx={68} ry={9} fill="#944A00" opacity={0.14} />
-
-      {/* Ụ đất khi chưa trang bị chậu */}
-      {!equipped.pot && (
-        <g>
-          <path
-            d="M66,246 Q74,218 120,218 Q166,218 174,246 Q176,256 160,258 L80,258 Q64,256 66,246 Z"
-            fill="#8B5E3C"
-            stroke="#6B4329"
-            strokeWidth={3}
-            strokeLinejoin="round"
-          />
-          <ellipse cx={120} cy={224} rx={42} ry={8} fill="#714627" />
-          <path d="M84,242 Q96,238 106,242 M136,245 Q148,240 156,245" stroke="#A6744F" strokeWidth={2.5} strokeLinecap="round" fill="none" />
-          <path d="M80,224 Q76,214 70,218 M158,223 Q163,213 169,217" stroke="#7CB342" strokeWidth={2.5} strokeLinecap="round" fill="none" />
-        </g>
-      )}
-
-      {/* Cành cây */}
-      <g stroke="#713700" strokeWidth={8} strokeLinecap="round" fill="none">
-        <path d="M120,130 Q100,104 76,80" />
-        <path d="M120,130 Q140,104 164,80" />
-        <path d="M120,130 L120,62" />
-        <path d="M108,106 Q88,96 64,108" strokeWidth={6} />
-        <path d="M132,106 Q152,96 176,108" strokeWidth={6} />
-      </g>
-
-      {/* Tay cành vẫy chào (phong cách Stitch) */}
-      <g fill="#944A00" stroke="#713700" strokeWidth={3} strokeLinejoin="round">
-        <path d="M98,176 Q76,180 62,158 Q56,150 51,154 Q47,160 56,170 Q72,190 98,188 Z" />
-        <path d="M142,176 Q164,180 178,158 Q184,150 189,154 Q193,160 184,170 Q168,190 142,188 Z" />
-      </g>
-
-      {/* Thân cây tròn trịa ấm áp */}
-      <path
-        d="M92,226 Q92,182 98,136 Q102,118 120,118 Q138,118 142,136 Q148,182 148,226 Z"
+      <ellipse
+        cx={120}
+        cy={equipped.pot ? 266 : 228}
+        rx={equipped.pot ? 68 : 50}
+        ry={equipped.pot ? 9 : 7}
         fill="#944A00"
-        stroke="#713700"
-        strokeWidth={3.5}
-        strokeLinejoin="round"
+        opacity={0.14}
       />
-      <path d="M104,196 Q106,158 109,134" stroke="#B66A20" strokeWidth={3} strokeLinecap="round" opacity={0.5} fill="none" />
 
-      {/* Mặt biểu cảm dễ thương */}
-      <ellipse cx={108} cy={156} rx={7.5} ry={9.5} fill="#29170B" />
-      <ellipse cx={110.5} cy={153} rx={2.8} ry={3.8} fill="#FFFFFF" />
-      <circle cx={105.5} cy={160} r={1.4} fill="#FFFFFF" />
-
-      <ellipse cx={132} cy={156} rx={7.5} ry={9.5} fill="#29170B" />
-      <ellipse cx={134.5} cy={153} rx={2.8} ry={3.8} fill="#FFFFFF" />
-      <circle cx={129.5} cy={160} r={1.4} fill="#FFFFFF" />
-
-      <ellipse cx={97} cy={166} rx={5.5} ry={3.2} fill="#FF8A1F" fillOpacity={0.7} />
-      <ellipse cx={143} cy={166} rx={5.5} ry={3.2} fill="#FF8A1F" fillOpacity={0.7} />
-
-      {shown > 0 ? (
-        <g>
-          <path d="M112,167 Q120,179 128,167 Z" fill="#713700" stroke="#29170B" strokeWidth={2} strokeLinejoin="round" />
-          <path d="M115,172 Q120,169 125,172 Q120,177 115,172 Z" fill="#FF8A1F" />
-        </g>
-      ) : (
-        <path d="M112,172 Q120,166 128,172" stroke="#29170B" strokeWidth={2.5} fill="none" strokeLinecap="round" />
-      )}
+      {/* Mascot Cây gốc */}
+      <image
+        href={shadeBaseImg}
+        x={10}
+        y={40}
+        width={220}
+        height={190}
+        preserveAspectRatio="xMidYMid meet"
+      />
 
       {equipped.pot && <ItemArt id={equipped.pot} />}
 
