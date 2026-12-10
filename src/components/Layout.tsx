@@ -29,18 +29,12 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <header className="relative z-40 w-full max-w-[1080px] mx-auto px-4 md:px-10 pt-3 md:pt-4">
         <div className="h-16 md:h-20 px-4 md:px-6 flex items-center justify-between rounded-3xl bg-white/85 md:backdrop-blur-md shadow-[0_12px_32px_-4px_rgba(74,52,38,0.08)]">
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div
-              aria-hidden="true"
-              className="w-10 h-10 md:w-11 md:h-11 rounded-full bg-leaf flex items-center justify-center shadow-[0_4px_0_#1B4D1F] transition-transform group-hover:scale-105"
-            >
-              <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 2L6.5 11h3.2L5 18h6v4h2v-4h6l-4.7-7h3.2L12 2z" />
-              </svg>
-            </div>
-            <span className="text-2xl md:text-[28px] font-extrabold tracking-tight text-leaf group-hover:text-bark transition-colors">
-              SHADE
-            </span>
+          <Link to="/" className="flex items-center group shrink-0">
+            <img
+              src={logoImg}
+              alt="Keep The SHADE"
+              className="h-9 sm:h-10 md:h-12 w-auto object-contain transition-transform group-hover:scale-[1.03]"
+            />
           </Link>
 
           <NavBar />
@@ -78,30 +72,30 @@ export function Layout({ children }: { children: ReactNode }) {
             </a>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3.5">
             <a
               href={SOCIAL_LINKS.facebook}
               onClick={SOCIAL_LINKS.facebook === '#' ? (e) => e.preventDefault() : undefined}
               aria-label="Facebook Keep The SHADE"
-              className="w-10 h-10 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
+              className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
             >
-              <FacebookIcon className="w-5 h-5" />
+              <FacebookIcon className="w-[26px] h-[26px]" />
             </a>
             <a
               href={SOCIAL_LINKS.instagram}
               onClick={SOCIAL_LINKS.instagram === '#' ? (e) => e.preventDefault() : undefined}
               aria-label="Instagram Keep The SHADE"
-              className="w-10 h-10 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
+              className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
             >
-              <InstagramIcon className="w-5 h-5" />
+              <InstagramIcon className="w-6 h-6" />
             </a>
             <a
               href={SOCIAL_LINKS.tiktok}
               onClick={SOCIAL_LINKS.tiktok === '#' ? (e) => e.preventDefault() : undefined}
               aria-label="TikTok Keep The SHADE"
-              className="w-10 h-10 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
+              className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
             >
-              <TikTokIcon className="w-5 h-5" />
+              <TikTokIcon className="w-[26px] h-[26px]" />
             </a>
           </div>
         </div>
