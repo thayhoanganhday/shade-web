@@ -156,3 +156,48 @@ export function ArrowRightIcon({ className = 'w-5 h-5' }: IconProps) {
     </svg>
   )
 }
+
+export function LandlinePhoneIcon({ className = 'w-5 h-5' }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={className}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M4 9c0-2.2 3.6-4 8-4s8 1.8 8 4v2a1.5 1.5 0 01-1.5 1.5h-2a1.5 1.5 0 01-1.5-1.5V9.8a11 11 0 00-6 0V11A1.5 1.5 0 017.5 12.5h-2A1.5 1.5 0 014 11V9z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M6 12.5l-1.2 4.5A2 2 0 006.7 19.5h10.6a2 2 0 001.9-2.5L18 12.5" />
+      <circle cx={12} cy={16} r={1.2} fill="currentColor" />
+    </svg>
+  )
+}
+
+export function MailboxIcon({ className = 'w-5 h-5' }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={className}>
+      <rect x={3} y={5} width={18} height={14} rx={2.5} />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M3.5 7l8.5 6 8.5-6" />
+    </svg>
+  )
+}
+
+export function FacebookIcon({ className = 'w-5 h-5' }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H8v3h2.5V21h3z" />
+    </svg>
+  )
+}
+
+export function InstagramIcon({ className = 'w-5 h-5' }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className={className}>
+      <rect x={3} y={3} width={18} height={18} rx={5} />
+      <circle cx={12} cy={12} r={4} />
+      <circle cx={17.5} cy={6.5} r={1} fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function TikTokIcon({ className = 'w-5 h-5' }: IconProps) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className={className}>
+      <path d="M16.6 5.82s.51.5 0 0A4.28 4.28 0 0115.54 3h-3.09v12.4a2.59 2.59 0 01-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 004.3 1.38V7.3s-1.88.09-3.24-1.48z" />
+    </svg>
+  )
+}

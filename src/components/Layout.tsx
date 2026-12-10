@@ -1,6 +1,20 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import logoImg from '../assets/logo.png'
+import {
+  FacebookIcon,
+  InstagramIcon,
+  LandlinePhoneIcon,
+  MailboxIcon,
+  TikTokIcon,
+} from './icons'
 import { NavBar } from './NavBar'
+
+const SOCIAL_LINKS = {
+  facebook: '#',
+  instagram: '#',
+  tiktok: '#',
+}
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
@@ -37,33 +51,60 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="relative z-10 w-full max-w-[1080px] mx-auto px-4 md:px-10 pt-2 pb-24 md:pb-8 bg-transparent text-center">
-        <p className="text-sm md:text-base font-bold text-ink">
-          Keep The SHADE - Aura Farmers
-        </p>
-        <p className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs md:text-sm font-medium text-ink/90">
-          <span>
-            Email:{' '}
-            <a
-              href="mailto:keeptheshade@gmail.com"
-              className="underline-offset-2 hover:text-leaf hover:underline transition-colors"
-            >
-              keeptheshade@gmail.com
-            </a>
-          </span>
-          <span aria-hidden="true" className="hidden sm:inline">
-            ·
-          </span>
-          <span>
-            Số điện thoại:{' '}
+      <footer className="relative z-10 w-full bg-white/90 backdrop-blur-md border-t border-white/70 shadow-[0_-8px_30px_rgba(74,52,38,0.06)]">
+        <div className="max-w-[1080px] mx-auto px-4 md:px-10 pt-6 pb-24 md:py-8 flex flex-col md:flex-row items-center justify-between gap-6">
+          <Link to="/" className="shrink-0">
+            <img
+              src={logoImg}
+              alt="Keep The SHADE"
+              className="h-14 md:h-20 w-auto object-contain"
+            />
+          </Link>
+
+          <div className="flex flex-col items-center md:items-start gap-2.5 text-sm md:text-base font-medium text-ink">
             <a
               href="tel:0773208956"
-              className="underline-offset-2 hover:text-leaf hover:underline transition-colors"
+              className="inline-flex items-center gap-2.5 hover:text-leaf transition-colors"
             >
-              0773208956
+              <LandlinePhoneIcon className="w-5 h-5 text-leaf shrink-0" />
+              <span>0773208956</span>
             </a>
-          </span>
-        </p>
+            <a
+              href="mailto:keeptheshade@gmail.com"
+              className="inline-flex items-center gap-2.5 hover:text-leaf transition-colors"
+            >
+              <MailboxIcon className="w-5 h-5 text-leaf shrink-0" />
+              <span>keeptheshade@gmail.com</span>
+            </a>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <a
+              href={SOCIAL_LINKS.facebook}
+              onClick={SOCIAL_LINKS.facebook === '#' ? (e) => e.preventDefault() : undefined}
+              aria-label="Facebook Keep The SHADE"
+              className="w-10 h-10 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
+            >
+              <FacebookIcon className="w-5 h-5" />
+            </a>
+            <a
+              href={SOCIAL_LINKS.instagram}
+              onClick={SOCIAL_LINKS.instagram === '#' ? (e) => e.preventDefault() : undefined}
+              aria-label="Instagram Keep The SHADE"
+              className="w-10 h-10 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
+            >
+              <InstagramIcon className="w-5 h-5" />
+            </a>
+            <a
+              href={SOCIAL_LINKS.tiktok}
+              onClick={SOCIAL_LINKS.tiktok === '#' ? (e) => e.preventDefault() : undefined}
+              aria-label="TikTok Keep The SHADE"
+              className="w-10 h-10 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
+            >
+              <TikTokIcon className="w-5 h-5" />
+            </a>
+          </div>
+        </div>
       </footer>
     </div>
   )
