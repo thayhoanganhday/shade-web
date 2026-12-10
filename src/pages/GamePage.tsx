@@ -337,7 +337,7 @@ function StartScreen({ onStart }: { onStart: () => void }) {
               </span>
             </div>
           </div>
-          <Shade leaves={1} equipped={{ fence: 'fence-wood' }} className="w-44 md:w-56 mx-auto drop-shadow-xl" />
+          <Shade leaves={1} equipped={{ fence: 'fence-wood' }} mood="happy" className="w-44 md:w-56 mx-auto drop-shadow-xl" />
         </div>
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 px-1">
           <div className="flex items-center gap-2.5 text-ink font-semibold">
@@ -394,7 +394,7 @@ function ResultScreen({
         <p className="mt-2 text-ink">SHADE vừa mọc thêm một chiếc lá mới để che bóng cho góc phố!</p>
 
         <div className="mt-6 rounded-[28px] bg-gradient-to-b from-[#FFF4E6] to-white py-4">
-          <Shade leaves={leaves} equipped={equipped} className="w-48 md:w-56 mx-auto" />
+          <Shade leaves={leaves} equipped={equipped} mood="happy" className="w-48 md:w-56 mx-auto" />
         </div>
 
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 text-left">

@@ -1,23 +1,28 @@
 import type { ReactNode } from 'react'
+import leafDarkImg from '../assets/leaf-dark.png'
+import leafLightImg from '../assets/leaf-light.png'
 import shadeBaseImg from '../assets/shade-base.png'
+import shadeHappyImg from '../assets/shade-happy.png'
+import shadeSadImg from '../assets/shade-sad.png'
 import { overflowLeaves, visibleLeaves } from '../lib/leaves'
 import type { Slot } from '../types'
 
 // Hệ toạ độ chung: viewBox 0 0 240 280. Góc lá: 0 = hướng lên.
-// Căn theo các đầu cành thực tế của shade-base.png (x: 10..230, y: 42..228).
+// Căn men theo dọc thân cành trái, giữa, phải của shade-base.png (x: 10..230, y: 42..228),
+// chừa phần đầu cành thoáng và không che mặt SHADE.
 const LEAF_SLOTS: Array<[x: number, y: number, angle: number]> = [
-  [128, 48, 8],
-  [79, 70, -14],
-  [175, 78, 42],
-  [98, 86, -38],
-  [156, 98, 46],
-  [48, 84, -46],
-  [196, 94, 58],
-  [36, 94, -56],
-  [182, 92, 32],
-  [72, 102, -52],
-  [132, 68, 24],
-  [112, 94, -22],
+  [124, 62, 54],
+  [88, 82, -52],
+  [162, 88, 56],
+  [118, 76, -54],
+  [148, 102, 58],
+  [64, 92, -58],
+  [182, 98, 62],
+  [52, 98, -64],
+  [172, 106, -42],
+  [78, 104, 48],
+  [128, 92, 60],
+  [104, 98, -50],
 ]
 
 const FLOWER_SPOTS: Array<[number, number]> = [
@@ -29,19 +34,11 @@ const FLOWER_SPOTS: Array<[number, number]> = [
 ]
 
 function Leaf({ x, y, angle, index }: { x: number; y: number; angle: number; index: number }) {
-  const fills = ['#2E7D32', '#7CB342', '#4CAF50']
+  const href = index % 2 === 0 ? leafDarkImg : leafLightImg
   return (
     <g transform={`translate(${x} ${y}) rotate(${angle})`} data-testid="leaf">
       <g className="shade-leaf" style={{ animationDelay: `${index * 40}ms` }}>
-        <path
-          d="M0,0 C-14,-10 -14,-32 0,-42 C14,-32 14,-10 0,0 Z"
-          fill={fills[index % fills.length]}
-          stroke="#1B4D1F"
-          strokeWidth={2}
-          strokeLinejoin="round"
-        />
-        <path d="M0,-4 L0,-34" stroke="#C5E1A5" strokeWidth={1.6} strokeLinecap="round" />
-        <path d="M0,-16 Q5,-20 7,-17 M0,-24 Q-5,-28 -7,-25" stroke="#C5E1A5" strokeWidth={1.2} strokeLinecap="round" fill="none" />
+        <image href={href} x={-8} y={-38} width={16} height={38} preserveAspectRatio="xMidYMax meet" />
       </g>
     </g>
   )
@@ -257,17 +254,41 @@ export const SLOT_VIEWBOX: Record<Slot, string> = {
   flower: '38 36 166 76',
 }
 
+export type ShadeMood = 'auto' | 'bare' | 'sad' | 'happy'
+type ResolvedMood = Exclude<ShadeMood, 'auto'>
+
+const MOOD_IMAGES: Record<ResolvedMood, string> = {
+  bare: shadeBaseImg,
+  sad: shadeSadImg,
+  happy: shadeHappyImg,
+}
+
+function resolveMood(leaves: number, mood: ShadeMood): ResolvedMood {
+  if (mood !== 'auto') return mood
+  if (leaves <= 0) return 'bare'
+  if (leaves <= 5) return 'sad'
+  return 'happy'
+}
+
 type Props = {
   leaves: number
   equipped: Partial<Record<Slot, string>>
+  mood?: ShadeMood
   className?: string
 }
 
-export function Shade({ leaves, equipped, className }: Props) {
+export function Shade({ leaves, equipped, mood = 'auto', className }: Props) {
   const shown = visibleLeaves(leaves)
   const extra = overflowLeaves(leaves)
+  const resolvedMood = resolveMood(leaves, mood)
   return (
-    <svg viewBox="0 0 240 280" role="img" aria-label={`SHADE có ${leaves} lá`} className={className}>
+    <svg
+      viewBox="0 0 240 280"
+      role="img"
+      aria-label={`SHADE có ${leaves} lá`}
+      data-mood={resolvedMood}
+      className={className}
+    >
       {equipped.background && <ItemArt id={equipped.background} />}
 
       {/* Bóng đổ dưới chân */}
@@ -280,9 +301,9 @@ export function Shade({ leaves, equipped, className }: Props) {
         opacity={0.14}
       />
 
-      {/* Mascot Cây gốc */}
+      {/* Mascot SHADE */}
       <image
-        href={shadeBaseImg}
+        href={MOOD_IMAGES[resolvedMood]}
         x={10}
         y={40}
         width={220}
