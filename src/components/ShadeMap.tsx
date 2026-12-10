@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as maplibregl from 'maplibre-gl'
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { ShadeSpot } from '../content/shadeSpots'
 
@@ -28,6 +29,12 @@ export function ShadeMap({ spots, onSelectSpot, recenterSignal = 0 }: ShadeMapPr
     const markers: maplibregl.Marker[] = []
 
     try {
+      const resolvedWorkerUrl =
+        typeof window !== 'undefined'
+          ? new URL(maplibreWorkerUrl, window.location.href).href
+          : maplibreWorkerUrl
+      maplibregl.setWorkerUrl(resolvedWorkerUrl)
+
       map = new maplibregl.Map({
         container,
         style: OPENFREEMAP_STYLE,
