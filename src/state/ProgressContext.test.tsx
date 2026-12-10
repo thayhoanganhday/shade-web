@@ -39,9 +39,9 @@ describe('ProgressContext', () => {
   it('mua và trang bị qua hook', () => {
     localStorage.setItem('shade:v1', JSON.stringify({ ...initialProgress(), coins: 50 }))
     const h = renderProvider()
-    act(() => { h.result.current.buy('hat-nonla') })
-    act(() => { h.result.current.toggleEquip('hat-nonla') })
-    expect(h.result.current.progress).toMatchObject({ coins: 10, owned: ['hat-nonla'], equipped: { hat: 'hat-nonla' } })
+    act(() => { h.result.current.buy('scarf-red') })
+    act(() => { h.result.current.toggleEquip('scarf-red') })
+    expect(h.result.current.progress).toMatchObject({ coins: 10, owned: ['scarf-red'], equipped: { scarf: 'scarf-red' } })
   })
 
   it('reset xoá tiến trình', () => {

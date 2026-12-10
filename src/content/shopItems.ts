@@ -1,24 +1,31 @@
 import type { ShopItem, Slot } from '../types'
 
 export const SHOP_ITEMS: ShopItem[] = [
-  { id: 'pot-clay', slot: 'pot', name: 'Chậu đất nung', price: 30, description: 'Đất nung xốp thoáng, giữ rễ mát.' },
-  { id: 'pot-blue', slot: 'pot', name: 'Chậu gốm xanh', price: 60, description: 'Men gốm xanh mát mắt.' },
-  { id: 'hat-nonla', slot: 'hat', name: 'Nón lá', price: 40, description: 'Che nắng trưa hè Hà Nội.' },
-  { id: 'hat-wool', slot: 'hat', name: 'Mũ len', price: 50, description: 'Ấm áp cho ngày rét đậm.' },
-  { id: 'flower-hoasua', slot: 'flower', name: 'Hoa sữa', price: 50, description: 'Mùi hương mùa thu Hà Nội.' },
-  { id: 'flower-phuong', slot: 'flower', name: 'Hoa phượng', price: 80, description: 'Đỏ rực mùa hè sân trường.' },
-  { id: 'bg-hoguom', slot: 'background', name: 'Hồ Gươm', price: 100, description: 'Mặt hồ xanh và cầu Thê Húc.' },
-  { id: 'bg-phoco', slot: 'background', name: 'Phố cổ mùa mưa', price: 120, description: 'Mái ngói phố cổ dưới mưa.' },
+  { id: 'fence-wood', slot: 'fence', name: 'Rào gỗ mộc', price: 30, description: 'Hàng rào gỗ ấm áp che chở gốc cây non.' },
+  { id: 'fence-white', slot: 'fence', name: 'Rào trắng công viên', price: 50, description: 'Rào cọc trắng gọn gàng như góc vườn Hà Nội.' },
+  { id: 'fence-bamboo', slot: 'fence', name: 'Rào tre xanh', price: 70, description: 'Cọc tre buộc lạt mộc mạc, đậm chất Việt.' },
+
+  { id: 'scarf-red', slot: 'scarf', name: 'Khăn len đỏ', price: 40, description: 'Giữ ấm cho SHADE những ngày gió mùa đông bắc.' },
+  { id: 'scarf-plaid', slot: 'scarf', name: 'Khăn caro thu Hà Nội', price: 55, description: 'Họa tiết caro nâu – be thanh lịch ngày trở gió.' },
+  { id: 'scarf-knit', slot: 'scarf', name: 'Khăn dệt xanh cốm', price: 70, description: 'Màu xanh cốm dịu mắt, mang hơi thở mùa thu.' },
+
+  { id: 'flower-hoasua', slot: 'flower', name: 'Hoa sữa', price: 50, description: 'Chùm hoa trắng kem dịu hương mùa thu Hà Nội.' },
+  { id: 'flower-phuong', slot: 'flower', name: 'Hoa phượng', price: 75, description: 'Đỏ rực góc phố mùa hè sân trường.' },
+  { id: 'flower-banglang', slot: 'flower', name: 'Hoa bằng lăng', price: 85, description: 'Sắc tím mộng mơ mỗi độ đầu hạ Hà Nội.' },
+
+  { id: 'bg-polka', slot: 'background', name: 'Chấm bi', price: 60, description: 'Nền pastel chấm bi tươi vui, nổi bật bé mầm.' },
+  { id: 'bg-tet', slot: 'background', name: 'Tết', price: 100, description: 'Đèn lồng đỏ, cánh hoa đào và không khí xuân rộn ràng.' },
+  { id: 'bg-christmas', slot: 'background', name: 'Giáng Sinh', price: 100, description: 'Đêm tuyết rơi nhẹ, dây sao vàng và không khí Noel ấm áp.' },
 ]
 
 export const SLOT_LABELS: Record<Slot, string> = {
-  pot: 'Chậu',
-  hat: 'Mũ',
+  fence: 'Hàng rào',
+  scarf: 'Khăn quàng',
   flower: 'Hoa',
   background: 'Nền',
 }
 
-export const SLOTS: Slot[] = ['pot', 'hat', 'flower', 'background']
+export const SLOTS: Slot[] = ['fence', 'scarf', 'flower', 'background']
 
 export function getShopItem(id: string): ShopItem | undefined {
   return SHOP_ITEMS.find((i) => i.id === id)

@@ -2,19 +2,19 @@ import { useState, type ReactNode } from 'react'
 import { SHOP_ITEMS, SLOT_LABELS, SLOTS } from '../content/shopItems'
 import { useProgress } from '../state/ProgressContext'
 import type { Slot } from '../types'
-import { BgIcon, BoxIcon, CheckIcon, CoinIcon, FlowerIcon, HatIcon, PotIcon } from './icons'
+import { BgIcon, BoxIcon, CheckIcon, CoinIcon, FenceIcon, FlowerIcon, ScarfIcon } from './icons'
 import { ItemArt, SLOT_VIEWBOX } from './Shade'
 
 const SLOT_ICONS: Record<Slot, ReactNode> = {
-  pot: <PotIcon className="w-4 h-4" />,
-  hat: <HatIcon className="w-4 h-4" />,
+  fence: <FenceIcon className="w-4 h-4" />,
+  scarf: <ScarfIcon className="w-4 h-4" />,
   flower: <FlowerIcon className="w-4 h-4" />,
   background: <BgIcon className="w-4 h-4" />,
 }
 
 export function Wardrobe() {
   const { progress, buy, toggleEquip } = useProgress()
-  const [slot, setSlot] = useState<Slot>('pot')
+  const [slot, setSlot] = useState<Slot>('fence')
   const items = SHOP_ITEMS.filter((i) => i.slot === slot)
 
   return (
@@ -56,7 +56,7 @@ export function Wardrobe() {
         ))}
       </div>
 
-      <div role="tabpanel" aria-label={SLOT_LABELS[slot]} className="mt-5 grid gap-4 sm:grid-cols-2">
+      <div role="tabpanel" aria-label={SLOT_LABELS[slot]} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => {
           const owned = progress.owned.includes(item.id)
           const equipped = progress.equipped[item.slot] === item.id

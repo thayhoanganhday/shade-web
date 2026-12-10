@@ -337,7 +337,7 @@ function StartScreen({ onStart }: { onStart: () => void }) {
               </span>
             </div>
           </div>
-          <Shade leaves={1} equipped={{ pot: 'pot-clay' }} className="w-44 md:w-56 mx-auto drop-shadow-xl" />
+          <Shade leaves={1} equipped={{ fence: 'fence-wood' }} className="w-44 md:w-56 mx-auto drop-shadow-xl" />
         </div>
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 px-1">
           <div className="flex items-center gap-2.5 text-ink font-semibold">

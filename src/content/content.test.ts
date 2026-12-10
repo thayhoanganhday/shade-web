@@ -29,10 +29,12 @@ describe('content', () => {
     expect(ans('H12')).toBe('Giảm trao đổi khí nên làm giảm hấp thụ khí ô nhiễm')
   })
 
-  it('8 món, giá đúng', () => {
+  it('12 món, giá đúng', () => {
     expect(SHOP_ITEMS.map((i) => [i.id, i.price])).toEqual([
-      ['pot-clay', 30], ['pot-blue', 60], ['hat-nonla', 40], ['hat-wool', 50],
-      ['flower-hoasua', 50], ['flower-phuong', 80], ['bg-hoguom', 100], ['bg-phoco', 120],
+      ['fence-wood', 30], ['fence-white', 50], ['fence-bamboo', 70],
+      ['scarf-red', 40], ['scarf-plaid', 55], ['scarf-knit', 70],
+      ['flower-hoasua', 50], ['flower-phuong', 75], ['flower-banglang', 85],
+      ['bg-polka', 60], ['bg-tet', 100], ['bg-christmas', 100],
     ])
   })
 })

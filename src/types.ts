@@ -9,7 +9,7 @@ export type Question = {
   explanation: string
 }
 
-export type Slot = 'pot' | 'hat' | 'flower' | 'background'
+export type Slot = 'fence' | 'scarf' | 'flower' | 'background'
 
 export type ShopItem = {
   id: string

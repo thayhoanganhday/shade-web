@@ -67,7 +67,7 @@ export function AboutPage() {
         </div>
         <Shade
           leaves={7}
-          equipped={{ pot: 'pot-clay' }}
+          equipped={{ fence: 'fence-wood' }}
           className="w-40 md:w-48 mx-auto drop-shadow-[0_12px_20px_rgba(74,52,38,0.14)]"
         />
       </section>

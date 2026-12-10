@@ -15,9 +15,9 @@ describe('Shade', () => {
     expect(screen.queryAllByTestId('leaf')).toHaveLength(0)
   })
   it('vẽ lớp đồ đang trang bị', () => {
-    const { container } = render(<Shade leaves={1} equipped={{ hat: 'hat-nonla', background: 'bg-hoguom' }} />)
-    expect(container.querySelector('[data-item="hat-nonla"]')).not.toBeNull()
-    expect(container.querySelector('[data-item="bg-hoguom"]')).not.toBeNull()
+    const { container } = render(<Shade leaves={1} equipped={{ scarf: 'scarf-red', background: 'bg-polka' }} />)
+    expect(container.querySelector('[data-item="scarf-red"]')).not.toBeNull()
+    expect(container.querySelector('[data-item="bg-polka"]')).not.toBeNull()
   })
   it('Counters hiện lá và xu riêng', () => {
     render(<Counters leaves={3} coins={120} />)

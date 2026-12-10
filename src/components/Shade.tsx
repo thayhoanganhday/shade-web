@@ -61,77 +61,163 @@ function Blossom({ x, y, petal, center }: { x: number; y: number; petal: string;
 /** Hình của từng món, vẽ trong hệ toạ độ của SHADE. Dùng lại cho ảnh thu nhỏ trong Tủ đồ. */
 export function ItemArt({ id }: { id: string }): ReactNode {
   switch (id) {
-    case 'bg-hoguom':
+    case 'bg-polka':
       return (
         <g data-item={id}>
-          <rect x={8} y={8} width={224} height={264} rx={28} fill="#CDEBF5" />
-          <circle cx={190} cy={48} r={16} fill="#FFE08A" />
-          <ellipse cx={120} cy={236} rx={112} ry={34} fill="#6FB7C9" />
-          <path d="M20,218 Q70,186 120,206" fill="none" stroke="#D84315" strokeWidth={6} strokeLinecap="round" />
-          <rect x={186} y={176} width={22} height={28} fill="#E7D7B5" />
-          <path d="M182,178 L197,162 L212,178 Z" fill="#8D6E63" />
-          <circle cx={46} cy={150} r={20} fill="#9CCC65" />
-          <rect x={43} y={160} width={6} height={30} fill="#795548" />
+          <rect x={8} y={8} width={224} height={264} rx={28} fill="#FFF0E1" />
+          {[
+            [36, 40, 12, '#FFB783'],
+            [92, 32, 8, '#A5D6A7'],
+            [164, 44, 14, '#FFE082'],
+            [204, 86, 10, '#FFAB91'],
+            [42, 104, 10, '#81C784'],
+            [196, 152, 13, '#FFE082'],
+            [34, 174, 14, '#FFCC80'],
+            [86, 224, 11, '#A5D6A7'],
+            [168, 228, 12, '#FFB783'],
+            [48, 242, 9, '#FFAB91'],
+            [202, 244, 8, '#81C784'],
+          ].map(([cx, cy, r, fill], idx) => (
+            <circle key={idx} cx={cx as number} cy={cy as number} r={r as number} fill={fill as string} fillOpacity={0.7} />
+          ))}
         </g>
       )
-    case 'bg-phoco':
+    case 'bg-tet':
       return (
         <g data-item={id}>
-          <rect x={8} y={8} width={224} height={264} rx={28} fill="#B9C6D3" />
-          <path d="M14,190 L40,160 L70,190 Z M60,196 L92,168 L124,196 Z M150,192 L182,160 L214,192 Z" fill="#A1553A" />
-          <rect x={22} y={190} width={42} height={70} fill="#F3E3C3" />
-          <rect x={160} y={192} width={46} height={68} fill="#F7D8A8" />
-          <rect x={174} y={210} width={16} height={22} fill="#7A4E2D" />
-          {Array.from({ length: 16 }, (_, i) => (
-            <line
-              key={i}
-              x1={18 + ((i * 37) % 206)}
-              y1={20 + ((i * 53) % 130)}
-              x2={12 + ((i * 37) % 206)}
-              y2={36 + ((i * 53) % 130)}
-              stroke="#ffffff"
-              strokeOpacity={0.8}
-              strokeWidth={2}
-              strokeLinecap="round"
+          <rect x={8} y={8} width={224} height={264} rx={28} fill="#FFE4CC" />
+          {/* Đèn lồng đỏ góc trên */}
+          <line x1={44} y1={8} x2={44} y2={24} stroke="#944A00" strokeWidth={2} />
+          <ellipse cx={44} cy={38} rx={14} ry={16} fill="#D32F2F" stroke="#FBC02D" strokeWidth={2} />
+          <rect x={38} y={21} width={12} height={4} rx={1.5} fill="#FBC02D" />
+          <rect x={38} y={52} width={12} height={4} rx={1.5} fill="#FBC02D" />
+          <line x1={44} y1={56} x2={44} y2={66} stroke="#FBC02D" strokeWidth={2} />
+
+          <line x1={196} y1={8} x2={196} y2={24} stroke="#944A00" strokeWidth={2} />
+          <ellipse cx={196} cy={38} rx={14} ry={16} fill="#D32F2F" stroke="#FBC02D" strokeWidth={2} />
+          <rect x={190} y={21} width={12} height={4} rx={1.5} fill="#FBC02D" />
+          <rect x={190} y={52} width={12} height={4} rx={1.5} fill="#FBC02D" />
+          <line x1={196} y1={56} x2={196} y2={66} stroke="#FBC02D" strokeWidth={2} />
+
+          {/* Tia pháo hoa vàng */}
+          {[
+            [120, 34],
+            [176, 102],
+          ].map(([cx, cy], idx) => (
+            <g key={idx} transform={`translate(${cx} ${cy})`} stroke="#F59E0B" strokeWidth={2} strokeLinecap="round">
+              {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+                <line key={a} x1={0} y1={-4} x2={0} y2={-11} transform={`rotate(${a})`} />
+              ))}
+            </g>
+          ))}
+
+          {/* Cánh hoa đào hồng phớt */}
+          {[
+            [36, 128],
+            [198, 168],
+            [46, 226],
+            [184, 238],
+            [86, 68],
+          ].map(([x, y], idx) => (
+            <ellipse key={idx} cx={x} cy={y} rx={5.5} ry={3.2} fill="#F48FB1" transform={`rotate(${idx * 35} ${x} ${y})`} />
+          ))}
+        </g>
+      )
+    case 'bg-christmas':
+      return (
+        <g data-item={id}>
+          <rect x={8} y={8} width={224} height={264} rx={28} fill="#1E3A5F" />
+          {/* Dây sao vàng */}
+          <path d="M12,32 Q120,56 228,32" fill="none" stroke="#93C5FD" strokeWidth={1.6} strokeOpacity={0.7} />
+          {[36, 78, 120, 162, 204].map((x, idx) => (
+            <circle key={idx} cx={x} cy={idx === 2 ? 44 : idx === 1 || idx === 3 ? 40 : 35} r={4.5} fill="#FDE047" />
+          ))}
+          {/* Bông tuyết trắng */}
+          {[
+            [44, 86, 3.5],
+            [194, 94, 4],
+            [34, 152, 3],
+            [202, 162, 3.5],
+            [68, 124, 2.5],
+            [172, 134, 2.5],
+          ].map(([cx, cy, r], idx) => (
+            <circle key={idx} cx={cx} cy={cy} r={r} fill="#FFFFFF" fillOpacity={0.85} />
+          ))}
+          {/* Nền tuyết mềm dưới chân */}
+          <path d="M8,242 Q64,226 120,238 Q176,250 232,234 L232,256 Q232,272 216,272 L24,272 Q8,272 8,256 Z" fill="#F0F9FF" />
+        </g>
+      )
+    case 'fence-wood':
+      return (
+        <g data-item={id}>
+          <rect x={54} y={214} width={132} height={7} rx={3} fill="#A6744F" stroke="#6B4329" strokeWidth={2} />
+          <rect x={54} y={228} width={132} height={7} rx={3} fill="#A6744F" stroke="#6B4329" strokeWidth={2} />
+          {[62, 86, 110, 134, 158].map((x) => (
+            <path
+              key={x}
+              d={`M${x},242 L${x},208 L${x + 8},200 L${x + 16},208 L${x + 16},242 Z`}
+              fill="#C68B59"
+              stroke="#6B4329"
+              strokeWidth={2.2}
+              strokeLinejoin="round"
             />
           ))}
         </g>
       )
-    case 'pot-clay':
+    case 'fence-white':
       return (
         <g data-item={id}>
-          <path d="M78,218 L162,218 L152,260 Q150,266 140,266 L100,266 Q90,266 88,260 Z" fill="#FF8A1F" stroke="#944A00" strokeWidth={3} strokeLinejoin="round" />
-          <rect x={72} y={208} width={96} height={14} rx={7} fill="#FFB783" stroke="#944A00" strokeWidth={3} />
-          <path d="M90,228 L94,256" stroke="#FFE3D3" strokeWidth={2.5} strokeLinecap="round" opacity={0.8} />
-          <circle cx={120} cy={243} r={10} fill="#FFFFFF" fillOpacity={0.92} />
-          <path d="M116,243 Q120,247 124,243" stroke="#2E7D32" strokeWidth={2} strokeLinecap="round" fill="none" />
+          <rect x={54} y={215} width={132} height={6} rx={3} fill="#E2E8F0" stroke="#94A3B8" strokeWidth={1.8} />
+          <rect x={54} y={229} width={132} height={6} rx={3} fill="#E2E8F0" stroke="#94A3B8" strokeWidth={1.8} />
+          {[62, 86, 110, 134, 158].map((x) => (
+            <path
+              key={x}
+              d={`M${x},242 L${x},209 Q${x + 8},199 ${x + 16},209 L${x + 16},242 Z`}
+              fill="#FFFFFF"
+              stroke="#94A3B8"
+              strokeWidth={2}
+              strokeLinejoin="round"
+            />
+          ))}
         </g>
       )
-    case 'pot-blue':
+    case 'fence-bamboo':
       return (
         <g data-item={id}>
-          <path d="M78,218 L162,218 L152,260 Q150,266 140,266 L100,266 Q90,266 88,260 Z" fill="#EAF7EB" stroke="#005312" strokeWidth={3} strokeLinejoin="round" />
-          <rect x={72} y={208} width={96} height={14} rx={7} fill="#FFFFFF" stroke="#005312" strokeWidth={3} />
-          <path d="M84,215 H156" stroke="#2E7D32" strokeDasharray="5 3" strokeWidth={2} strokeLinecap="round" />
-          <path d="M120,231 C116,238 112,242 108,242 C108,237 114,233 120,231 Z" fill="#2E7D32" />
-          <path d="M120,231 C124,238 128,242 132,242 C132,237 126,233 120,231 Z" fill="#2E7D32" />
-          <circle cx={120} cy={245} r={3} fill="#2E7D32" />
-          <path d="M114,252 Q120,255 126,252" stroke="#2E7D32" strokeWidth={2} strokeLinecap="round" fill="none" />
+          <rect x={54} y={214} width={132} height={6} rx={3} fill="#8BC34A" stroke="#33691E" strokeWidth={1.8} />
+          <rect x={54} y={228} width={132} height={6} rx={3} fill="#8BC34A" stroke="#33691E" strokeWidth={1.8} />
+          {[62, 86, 110, 134, 158].map((x) => (
+            <g key={x}>
+              <rect x={x + 2} y={202} width={12} height={40} rx={4} fill="#7CB342" stroke="#33691E" strokeWidth={2} />
+              <line x1={x + 2} y1={217} x2={x + 14} y2={217} stroke="#33691E" strokeWidth={1.6} />
+              <line x1={x + 2} y1={231} x2={x + 14} y2={231} stroke="#33691E" strokeWidth={1.6} />
+            </g>
+          ))}
         </g>
       )
-    case 'hat-nonla':
+    case 'scarf-red':
       return (
         <g data-item={id}>
-          <path d="M78,42 L120,6 L162,42 Z" fill="#EBCB82" stroke="#9C7A35" strokeWidth={2.5} strokeLinejoin="round" />
-          <path d="M99,24 L141,24 M89,33 L151,33" stroke="#9C7A35" strokeWidth={1.6} />
+          <path d="M126,192 L138,192 L142,222 L132,218 L124,222 Z" fill="#C62828" stroke="#7F1D1D" strokeWidth={2} strokeLinejoin="round" />
+          <rect x={96} y={184} width={48} height={14} rx={7} fill="#E53935" stroke="#7F1D1D" strokeWidth={2} />
+          <line x1={104} y1={191} x2={136} y2={191} stroke="#FFCDD2" strokeWidth={2} strokeDasharray="4 3" strokeLinecap="round" />
         </g>
       )
-    case 'hat-wool':
+    case 'scarf-plaid':
       return (
         <g data-item={id}>
-          <path d="M90,42 Q90,10 120,10 Q150,10 150,42 Z" fill="#C62828" stroke="#7F1D1D" strokeWidth={2.5} />
-          <rect x={86} y={35} width={68} height={11} rx={5.5} fill="#FFF3E0" stroke="#7F1D1D" strokeWidth={2} />
-          <circle cx={120} cy={9} r={7} fill="#FFF3E0" stroke="#7F1D1D" strokeWidth={2} />
+          <path d="M126,192 L138,192 L142,222 L132,218 L124,222 Z" fill="#8D6E63" stroke="#4E342E" strokeWidth={2} strokeLinejoin="round" />
+          <rect x={96} y={184} width={48} height={14} rx={7} fill="#D7CCC8" stroke="#4E342E" strokeWidth={2} />
+          <path d="M106,184 V198 M118,184 V198 M130,184 V198" stroke="#8D6E63" strokeWidth={2} />
+          <line x1={98} y1={191} x2={142} y2={191} stroke="#A1887F" strokeWidth={2} />
+        </g>
+      )
+    case 'scarf-knit':
+      return (
+        <g data-item={id}>
+          <path d="M126,192 L138,192 L142,222 L132,218 L124,222 Z" fill="#558B2F" stroke="#1B5E20" strokeWidth={2} strokeLinejoin="round" />
+          <rect x={96} y={184} width={48} height={14} rx={7} fill="#9CCC65" stroke="#1B5E20" strokeWidth={2} />
+          <path d="M104,189 Q110,194 116,189 Q122,194 128,189 Q134,194 138,189" fill="none" stroke="#DCEDC8" strokeWidth={2} strokeLinecap="round" />
         </g>
       )
     case 'flower-hoasua':
@@ -150,6 +236,14 @@ export function ItemArt({ id }: { id: string }): ReactNode {
           ))}
         </g>
       )
+    case 'flower-banglang':
+      return (
+        <g data-item={id}>
+          {FLOWER_SPOTS.map(([x, y]) => (
+            <Blossom key={`${x}-${y}`} x={x} y={y} petal="#9C6ADE" center="#FDE047" />
+          ))}
+        </g>
+      )
     default:
       return null
   }
@@ -158,9 +252,9 @@ export function ItemArt({ id }: { id: string }): ReactNode {
 /** Khung nhìn quanh từng nhóm đồ, cho ảnh thu nhỏ. */
 export const SLOT_VIEWBOX: Record<Slot, string> = {
   background: '8 8 224 264',
-  pot: '66 202 108 70',
-  hat: '72 0 96 50',
-  flower: '72 34 96 86',
+  fence: '44 194 152 54',
+  scarf: '88 178 64 50',
+  flower: '38 36 166 76',
 }
 
 type Props = {
@@ -179,9 +273,9 @@ export function Shade({ leaves, equipped, className }: Props) {
       {/* Bóng đổ dưới chân */}
       <ellipse
         cx={120}
-        cy={equipped.pot ? 266 : 228}
-        rx={equipped.pot ? 68 : 50}
-        ry={equipped.pot ? 9 : 7}
+        cy={232}
+        rx={54}
+        ry={7}
         fill="#944A00"
         opacity={0.14}
       />
@@ -196,14 +290,13 @@ export function Shade({ leaves, equipped, className }: Props) {
         preserveAspectRatio="xMidYMid meet"
       />
 
-      {equipped.pot && <ItemArt id={equipped.pot} />}
-
       {LEAF_SLOTS.slice(0, shown).map(([x, y, a], i) => (
         <Leaf key={i} x={x} y={y} angle={a} index={i} />
       ))}
 
       {equipped.flower && <ItemArt id={equipped.flower} />}
-      {equipped.hat && <ItemArt id={equipped.hat} />}
+      {equipped.scarf && <ItemArt id={equipped.scarf} />}
+      {equipped.fence && <ItemArt id={equipped.fence} />}
 
       {extra > 0 && (
         <g transform="translate(204 34)">

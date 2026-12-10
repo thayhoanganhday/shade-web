@@ -23,8 +23,29 @@ describe('storage', () => {
     expect(loadProgress(null)).toEqual(initialProgress())
   })
   it('lưu rồi đọc lại', () => {
-    const p = { ...initialProgress(), leaves: 2, coins: 70, owned: ['pot-clay'], equipped: { pot: 'pot-clay' } }
+    const p = { ...initialProgress(), leaves: 2, coins: 70, owned: ['fence-wood'], equipped: { fence: 'fence-wood' as const } }
     saveProgress(p, localStorage)
     expect(loadProgress(localStorage)).toEqual(p)
+  })
+  it('lọc bỏ slot/ID cũ khi đọc dữ liệu shade:v1 cũ mà vẫn giữ leaves và coins', () => {
+    localStorage.setItem(
+      'shade:v1',
+      JSON.stringify({
+        version: 1,
+        leaves: 7,
+        coins: 150,
+        owned: ['pot-clay', 'flower-hoasua', 'bg-hoguom'],
+        equipped: { pot: 'pot-clay', flower: 'flower-hoasua', background: 'bg-hoguom' },
+        deck: [],
+      }),
+    )
+    expect(loadProgress(localStorage)).toEqual({
+      version: 1,
+      leaves: 7,
+      coins: 150,
+      owned: ['flower-hoasua'],
+      equipped: { flower: 'flower-hoasua' },
+      deck: [],
+    })
   })
 })

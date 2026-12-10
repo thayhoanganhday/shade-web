@@ -20,27 +20,27 @@ describe('progress', () => {
     expect(applyRoundResult(initialProgress(), 6)).toMatchObject({ leaves: 1, coins: 30 })
   })
   it('thiếu xu → từ chối, báo số thiếu', () => {
-    expect(buyItem({ ...initialProgress(), coins: 20 }, item('pot-clay'))).toEqual({
+    expect(buyItem({ ...initialProgress(), coins: 20 }, item('fence-wood'))).toEqual({
       ok: false, reason: 'insufficient', missing: 10,
     })
   })
   it('mua lại món đã có → từ chối', () => {
-    const p = { ...initialProgress(), coins: 100, owned: ['pot-clay'] }
-    expect(buyItem(p, item('pot-clay'))).toEqual({ ok: false, reason: 'owned' })
+    const p = { ...initialProgress(), coins: 100, owned: ['fence-wood'] }
+    expect(buyItem(p, item('fence-wood'))).toEqual({ ok: false, reason: 'owned' })
   })
   it('mua thành công trừ xu, chưa tự trang bị', () => {
-    const r = buyItem({ ...initialProgress(), coins: 45 }, item('pot-clay'))
-    expect(r.ok && r.progress).toMatchObject({ coins: 15, owned: ['pot-clay'], equipped: {} })
+    const r = buyItem({ ...initialProgress(), coins: 45 }, item('fence-wood'))
+    expect(r.ok && r.progress).toMatchObject({ coins: 15, owned: ['fence-wood'], equipped: {} })
   })
   it('toggleEquip thay món cùng slot và bỏ khi bấm lại', () => {
-    let p = { ...initialProgress(), owned: ['pot-clay', 'pot-blue'] }
-    p = toggleEquip(p, item('pot-clay'))
-    p = toggleEquip(p, item('pot-blue'))
-    expect(p.equipped.pot).toBe('pot-blue')
-    expect(toggleEquip(p, item('pot-blue')).equipped.pot).toBeUndefined()
+    let p = { ...initialProgress(), owned: ['fence-wood', 'fence-white'] }
+    p = toggleEquip(p, item('fence-wood'))
+    p = toggleEquip(p, item('fence-white'))
+    expect(p.equipped.fence).toBe('fence-white')
+    expect(toggleEquip(p, item('fence-white')).equipped.fence).toBeUndefined()
   })
   it('không trang bị món chưa sở hữu', () => {
-    const p = toggleEquip(initialProgress(), item('hat-nonla'))
-    expect(p.equipped.hat).toBeUndefined()
+    const p = toggleEquip(initialProgress(), item('scarf-red'))
+    expect(p.equipped.scarf).toBeUndefined()
   })
 })
