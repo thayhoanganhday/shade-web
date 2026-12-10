@@ -11,6 +11,11 @@ describe('MapPage', () => {
     render(<MapPage />)
 
     expect(screen.getByRole('heading', { name: 'Bản đồ Bóng Mát' })).toBeInTheDocument()
+    expect(screen.getAllByText('+5 lá').length).toBeGreaterThan(0)
+    expect(screen.getByRole('link', { name: 'Đóng góp điểm mới' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('mailto:keeptheshade@gmail.com'),
+    )
     const cardBtn = screen.getByRole('button', { name: new RegExp(spot.name) })
     expect(cardBtn).toBeInTheDocument()
 

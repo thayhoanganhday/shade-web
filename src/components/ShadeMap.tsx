@@ -47,7 +47,7 @@ export function ShadeMap({ spots, onSelectSpot, recenterSignal = 0 }: ShadeMapPr
 
       for (const spot of spots) {
         const wrapper = document.createElement('div')
-        wrapper.className = 'flex flex-col items-center group'
+        wrapper.className = 'flex flex-col items-center group font-sans'
 
         const btn = document.createElement('button')
         btn.type = 'button'
@@ -79,7 +79,7 @@ export function ShadeMap({ spots, onSelectSpot, recenterSignal = 0 }: ShadeMapPr
 
         const label = document.createElement('span')
         label.className =
-          'mt-1.5 px-2.5 py-1 rounded-full bg-white/95 text-bark text-xs font-extrabold shadow-md border border-bark/10 whitespace-nowrap pointer-events-none'
+          'mt-1.5 px-2.5 py-1 rounded-full bg-white/95 text-bark text-xs font-extrabold font-sans shadow-md border border-bark/10 whitespace-nowrap pointer-events-none'
         label.textContent = spot.name
 
         wrapper.appendChild(btn)

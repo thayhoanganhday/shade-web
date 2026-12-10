@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ShadeMap } from '../components/ShadeMap'
-import { CrossIcon } from '../components/icons'
+import { ArrowRightIcon, CrossIcon, LeafIcon } from '../components/icons'
 import { SHADE_SPOTS, type ShadeSpot } from '../content/shadeSpots'
 
 const initials = (name: string) =>
@@ -37,6 +37,30 @@ export function MapPage() {
           dấu xanh trên bản đồ để xem thông tin chi tiết.
         </p>
       </header>
+
+      <section
+        aria-label="Thưởng đóng góp điểm nghỉ chân"
+        className="rounded-[24px] bg-white/85 backdrop-blur-sm border border-white/90 px-5 py-4 md:px-6 md:py-5 shadow-[0_8px_24px_-4px_rgba(74,52,38,0.08)] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      >
+        <div className="flex items-start sm:items-center gap-3.5">
+          <span className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-leaf-soft text-leaf px-3.5 py-1.5 text-sm font-extrabold">
+            <LeafIcon className="w-4 h-4" />
+            <span>+5 lá</span>
+          </span>
+          <p className="text-sm md:text-base font-medium text-ink leading-snug">
+            Mỗi khi bạn dựng và đóng góp một điểm nghỉ chân mới lên Bản đồ Bóng Mát, SHADE sẽ được
+            cộng thêm <strong className="font-extrabold text-bark">+5 lá</strong>.
+          </p>
+        </div>
+
+        <a
+          href="mailto:keeptheshade@gmail.com?subject=%C4%90%C3%B3ng%20g%C3%B3p%20%C4%91i%E1%BB%83m%20B%E1%BA%A3n%20%C4%91%E1%BB%93%20B%C3%B3ng%20M%C3%A1t"
+          className="shrink-0 min-h-[44px] px-5 rounded-full bg-leaf text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-[0_3px_0_#1B4D1F] hover:brightness-105 transition"
+        >
+          <span>Đóng góp điểm mới</span>
+          <ArrowRightIcon className="w-4 h-4" />
+        </a>
+      </section>
 
       <section className="relative rounded-[28px] overflow-hidden border-2 border-white/80 shadow-[0_12px_32px_-4px_rgba(74,52,38,0.12)] h-[440px] md:h-[540px] bg-white/60">
         <ShadeMap
