@@ -30,6 +30,10 @@ describe('AboutPage', () => {
       'href',
       '/tro-choi',
     )
+    expect(screen.getByText('Đơn vị đồng hành & Cố vấn chuyên môn')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /Think Playgrounds — Đơn vị đồng hành & Cố vấn chuyên môn/i }),
+    ).toHaveAttribute('href', 'https://sanchoi.org/')
   })
 
   it('Chơi lại từ đầu: huỷ thì giữ, xác nhận thì xoá', async () => {

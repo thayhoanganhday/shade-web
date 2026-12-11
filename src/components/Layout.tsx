@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import logoImg from '../assets/logo.png'
+import sponsorTpgBrown from '../assets/sponsor-tpg-brown.png'
 import {
   FacebookIcon,
   InstagramIcon,
@@ -72,31 +73,52 @@ export function Layout({ children }: { children: ReactNode }) {
             </a>
           </div>
 
-          <div className="flex items-center gap-3.5">
-            <a
-              href={SOCIAL_LINKS.facebook}
-              onClick={SOCIAL_LINKS.facebook === '#' ? (e) => e.preventDefault() : undefined}
-              aria-label="Facebook Keep The SHADE"
-              className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
-            >
-              <FacebookIcon className="w-[26px] h-[26px]" />
-            </a>
-            <a
-              href={SOCIAL_LINKS.instagram}
-              onClick={SOCIAL_LINKS.instagram === '#' ? (e) => e.preventDefault() : undefined}
-              aria-label="Instagram Keep The SHADE"
-              className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
-            >
-              <InstagramIcon className="w-6 h-6" />
-            </a>
-            <a
-              href={SOCIAL_LINKS.tiktok}
-              onClick={SOCIAL_LINKS.tiktok === '#' ? (e) => e.preventDefault() : undefined}
-              aria-label="TikTok Keep The SHADE"
-              className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
-            >
-              <TikTokIcon className="w-[26px] h-[26px]" />
-            </a>
+          <div className="flex flex-col items-center lg:items-end gap-3">
+            <div className="flex items-center gap-3.5">
+              <a
+                href={SOCIAL_LINKS.facebook}
+                onClick={SOCIAL_LINKS.facebook === '#' ? (e) => e.preventDefault() : undefined}
+                aria-label="Facebook Keep The SHADE"
+                className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
+              >
+                <FacebookIcon className="w-[26px] h-[26px]" />
+              </a>
+              <a
+                href={SOCIAL_LINKS.instagram}
+                onClick={SOCIAL_LINKS.instagram === '#' ? (e) => e.preventDefault() : undefined}
+                aria-label="Instagram Keep The SHADE"
+                className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
+              >
+                <InstagramIcon className="w-6 h-6" />
+              </a>
+              <a
+                href={SOCIAL_LINKS.tiktok}
+                onClick={SOCIAL_LINKS.tiktok === '#' ? (e) => e.preventDefault() : undefined}
+                aria-label="TikTok Keep The SHADE"
+                className="w-11 h-11 md:w-12 md:h-12 rounded-full bg-[#FFF1E6] text-bark flex items-center justify-center hover:bg-leaf hover:text-white transition-colors"
+              >
+                <TikTokIcon className="w-[26px] h-[26px]" />
+              </a>
+            </div>
+
+            <div className="flex flex-col items-center lg:items-end gap-1.5">
+              <span className="text-xs font-semibold text-bark/80 tracking-tight whitespace-nowrap">
+                Bảo trợ truyền thông và chuyên môn
+              </span>
+              <a
+                href="https://sanchoi.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Think Playgrounds — Bảo trợ truyền thông và chuyên môn"
+                className="group inline-flex rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
+              >
+                <img
+                  src={sponsorTpgBrown}
+                  alt="Think Playgrounds"
+                  className="w-14 h-14 md:w-16 md:h-16 rounded-full object-cover shadow-sm transition-transform duration-200 group-hover:scale-105"
+                />
+              </a>
+            </div>
           </div>
         </div>
       </footer>
