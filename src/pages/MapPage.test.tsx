@@ -38,12 +38,12 @@ describe('MapPage', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('hiện ô Mẹo nhỏ cho các kiến trúc sư xanh, đổi mẹo khác và thu gọn/mở lại', async () => {
+  it('hiện ô Mẹo nhỏ cho các Kiến trúc sư xanh, đổi mẹo khác và thu gọn/mở lại', async () => {
     const user = userEvent.setup()
     render(<MapPage />)
 
     const tipCard = screen.getByRole('complementary', {
-      name: 'Mẹo nhỏ cho các kiến trúc sư xanh',
+      name: 'Mẹo nhỏ cho các Kiến trúc sư xanh',
     })
     expect(tipCard).toBeInTheDocument()
 
@@ -52,7 +52,7 @@ describe('MapPage', () => {
     expect(within(tipCard).getByText(initialTip!.content)).toBeInTheDocument()
 
     expect(
-      within(tipCard).getByRole('link', { name: /Tư vấn: Think Playgrounds/i }),
+      within(tipCard).getByRole('link', { name: /Cố vấn: Think Playgrounds/i }),
     ).toHaveAttribute('href', 'https://sanchoi.org/')
 
     await user.click(within(tipCard).getByRole('button', { name: 'Mẹo khác' }))
@@ -62,13 +62,13 @@ describe('MapPage', () => {
 
     await user.click(within(tipCard).getByRole('button', { name: 'Thu gọn mẹo' }))
     expect(
-      screen.queryByRole('complementary', { name: 'Mẹo nhỏ cho các kiến trúc sư xanh' }),
+      screen.queryByRole('complementary', { name: 'Mẹo nhỏ cho các Kiến trúc sư xanh' }),
     ).toBeNull()
 
-    const expandBtn = screen.getByRole('button', { name: 'Mẹo nhỏ cho các kiến trúc sư xanh' })
+    const expandBtn = screen.getByRole('button', { name: 'Mẹo nhỏ cho các Kiến trúc sư xanh' })
     await user.click(expandBtn)
     expect(
-      screen.getByRole('complementary', { name: 'Mẹo nhỏ cho các kiến trúc sư xanh' }),
+      screen.getByRole('complementary', { name: 'Mẹo nhỏ cho các Kiến trúc sư xanh' }),
     ).toBeInTheDocument()
   })
 })
