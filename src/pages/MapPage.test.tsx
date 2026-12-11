@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { ARCHITECT_TIPS } from '../content/architectTips'
 import { SHADE_SPOTS } from '../content/shadeSpots'
 import { MapPage } from './MapPage'
 
@@ -35,5 +36,39 @@ describe('MapPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Đóng chi tiết' }))
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('hiện ô Mẹo nhỏ cho các kiến trúc sư xanh, đổi mẹo khác và thu gọn/mở lại', async () => {
+    const user = userEvent.setup()
+    render(<MapPage />)
+
+    const tipCard = screen.getByRole('complementary', {
+      name: 'Mẹo nhỏ cho các kiến trúc sư xanh',
+    })
+    expect(tipCard).toBeInTheDocument()
+
+    const initialTip = ARCHITECT_TIPS.find((t) => within(tipCard).queryByText(t.title))
+    expect(initialTip).toBeDefined()
+    expect(within(tipCard).getByText(initialTip!.content)).toBeInTheDocument()
+
+    expect(
+      within(tipCard).getByRole('link', { name: /Tư vấn: Think Playgrounds/i }),
+    ).toHaveAttribute('href', 'https://sanchoi.org/')
+
+    await user.click(within(tipCard).getByRole('button', { name: 'Mẹo khác' }))
+    const nextTip = ARCHITECT_TIPS.find((t) => within(tipCard).queryByText(t.title))
+    expect(nextTip).toBeDefined()
+    expect(nextTip!.id).not.toBe(initialTip!.id)
+
+    await user.click(within(tipCard).getByRole('button', { name: 'Thu gọn mẹo' }))
+    expect(
+      screen.queryByRole('complementary', { name: 'Mẹo nhỏ cho các kiến trúc sư xanh' }),
+    ).toBeNull()
+
+    const expandBtn = screen.getByRole('button', { name: 'Mẹo nhỏ cho các kiến trúc sư xanh' })
+    await user.click(expandBtn)
+    expect(
+      screen.getByRole('complementary', { name: 'Mẹo nhỏ cho các kiến trúc sư xanh' }),
+    ).toBeInTheDocument()
   })
 })

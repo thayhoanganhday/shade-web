@@ -40,9 +40,11 @@ export function ShadeMap({ spots, onSelectSpot, recenterSignal = 0 }: ShadeMapPr
         style: OPENFREEMAP_STYLE,
         center: [primarySpot.coordinates.lng, primarySpot.coordinates.lat],
         zoom: 15.8,
+        attributionControl: false,
       })
 
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
+      map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right')
       mapRef.current = map
 
       for (const spot of spots) {

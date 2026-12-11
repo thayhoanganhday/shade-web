@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import sponsorTpgBrown from '../assets/sponsor-tpg-brown.png'
 import { ShadeMap } from '../components/ShadeMap'
-import { ArrowRightIcon, CrossIcon, LeafIcon } from '../components/icons'
+import { ArrowRightIcon, CrossIcon, LeafIcon, LightbulbIcon } from '../components/icons'
+import { pickRandomTip, type ArchitectTip } from '../content/architectTips'
 import { SHADE_SPOTS, type ShadeSpot } from '../content/shadeSpots'
 
 const initials = (name: string) =>
@@ -16,6 +18,8 @@ const initials = (name: string) =>
 export function MapPage() {
   const [selectedSpot, setSelectedSpot] = useState<ShadeSpot | null>(null)
   const [recenterSignal, setRecenterSignal] = useState(0)
+  const [currentTip, setCurrentTip] = useState<ArchitectTip>(() => pickRandomTip())
+  const [isTipCollapsed, setIsTipCollapsed] = useState(false)
 
   useEffect(() => {
     if (!selectedSpot) return
@@ -76,6 +80,78 @@ export function MapPage() {
         >
           Về điểm nghỉ chân
         </button>
+
+        <div className="absolute bottom-3 left-3 right-12 sm:right-auto z-10">
+          {isTipCollapsed ? (
+            <button
+              type="button"
+              onClick={() => setIsTipCollapsed(false)}
+              className="inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md border border-white/90 shadow-[0_8px_20px_rgba(74,52,38,0.16)] px-3.5 py-2 text-xs font-extrabold text-bark hover:bg-white transition"
+            >
+              <span className="w-5 h-5 rounded-full bg-[#FFE7A3] text-[#944A00] inline-flex items-center justify-center shrink-0">
+                <LightbulbIcon className="w-3.5 h-3.5" />
+              </span>
+              <span>Mẹo nhỏ cho các kiến trúc sư xanh</span>
+            </button>
+          ) : (
+            <aside
+              aria-label="Mẹo nhỏ cho các kiến trúc sư xanh"
+              className="w-full sm:w-[270px] lg:w-[340px] max-w-[340px] rounded-2xl bg-white/95 backdrop-blur-md border border-white/90 shadow-[0_10px_28px_rgba(74,52,38,0.16)] p-2.5 sm:p-3 lg:p-4 space-y-2"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-6 h-6 rounded-full bg-[#FFE7A3] text-[#944A00] inline-flex items-center justify-center shrink-0">
+                    <LightbulbIcon className="w-4 h-4" />
+                  </span>
+                  <h2 className="text-xs lg:text-[13px] font-extrabold text-bark leading-tight">
+                    Mẹo nhỏ cho các kiến trúc sư xanh
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsTipCollapsed(true)}
+                  aria-label="Thu gọn mẹo"
+                  className="w-6 h-6 rounded-full bg-[#FFF1E6] text-bark/80 hover:bg-bark hover:text-white inline-flex items-center justify-center shrink-0 transition-colors"
+                >
+                  <CrossIcon className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <div className="max-h-[56px] sm:max-h-[78px] lg:max-h-[132px] overflow-y-auto pr-1 space-y-1">
+                <p className="text-xs lg:text-[13px] font-bold text-bark leading-snug">
+                  {currentTip.title}
+                </p>
+                <p className="text-xs lg:text-[13px] leading-relaxed text-ink">
+                  {currentTip.content}
+                </p>
+              </div>
+
+              <div className="pt-1.5 border-t border-bark/10 flex items-center justify-between gap-2">
+                <a
+                  href="https://sanchoi.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-bark/80 hover:text-leaf transition-colors"
+                >
+                  <img
+                    src={sponsorTpgBrown}
+                    alt="Think Playgrounds"
+                    className="w-5 h-5 rounded-full object-cover shrink-0"
+                  />
+                  <span>Tư vấn: Think Playgrounds</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => setCurrentTip((prev) => pickRandomTip(prev.id))}
+                  className="shrink-0 rounded-full bg-[#FFF1E6] hover:bg-leaf hover:text-white text-bark font-bold text-[11px] px-2.5 py-1 transition-colors"
+                >
+                  Mẹo khác
+                </button>
+              </div>
+            </aside>
+          )}
+        </div>
       </section>
 
       <section aria-label="Danh sách điểm nghỉ chân" className="space-y-3">
