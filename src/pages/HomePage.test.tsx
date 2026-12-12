@@ -22,6 +22,9 @@ describe('HomePage', () => {
     expect(screen.getByText('0 xu')).toBeInTheDocument()
     expect(screen.getByText(shadeLine(0))).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Chơi ngay' })).toHaveAttribute('href', '/tro-choi')
+    expect(screen.getByText(/Mỗi chiếc lá bạn trồng trong trò chơi/i)).toBeInTheDocument()
+    expect(screen.queryByText(/sinh viên/i)).toBeNull()
+    expect(screen.getByRole('link', { name: 'Tìm hiểu thêm' })).toHaveAttribute('href', '/ve-chung-toi')
   })
 
   it('đọc tiến trình đã lưu', () => {

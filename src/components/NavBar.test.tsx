@@ -10,9 +10,16 @@ describe('NavBar', () => {
         <NavBar />
       </MemoryRouter>,
     )
+    const links = screen.getAllByRole('link')
+    expect(links.map((l) => l.textContent)).toEqual([
+      'Trang chủ',
+      'Trò chơi',
+      'Bản đồ Bóng Mát',
+      'Về chúng tôi',
+    ])
     expect(screen.getByRole('link', { name: 'Trang chủ' })).toHaveAttribute('href', '/')
     expect(screen.getByRole('link', { name: 'Trò chơi' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'Về chúng tôi' })).toHaveAttribute('href', '/ve-chung-toi')
     expect(screen.getByRole('link', { name: 'Bản đồ Bóng Mát' })).toHaveAttribute('href', '/ban-do')
+    expect(screen.getByRole('link', { name: 'Về chúng tôi' })).toHaveAttribute('href', '/ve-chung-toi')
   })
 })

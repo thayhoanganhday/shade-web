@@ -3,8 +3,8 @@ import { NavLink } from 'react-router-dom'
 const NAV_ITEMS = [
   { to: '/', label: 'Trang chủ', end: true, icon: 'home' },
   { to: '/tro-choi', label: 'Trò chơi', end: false, icon: 'quiz' },
-  { to: '/ve-chung-toi', label: 'Về chúng tôi', end: false, icon: 'info' },
   { to: '/ban-do', label: 'Bản đồ Bóng Mát', end: false, icon: 'map' },
+  { to: '/ve-chung-toi', label: 'Về chúng tôi', end: false, icon: 'info' },
 ] as const
 
 function NavIcon({ name }: { name: (typeof NAV_ITEMS)[number]['icon'] | 'map' }) {

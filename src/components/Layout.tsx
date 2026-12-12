@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import logoImg from '../assets/logo.png'
 import sponsorPannatureWhite from '../assets/sponsor-pannature-white.jpg'
 import sponsorTpgBrown from '../assets/sponsor-tpg-brown.png'
@@ -19,6 +19,18 @@ const SOCIAL_LINKS = {
 }
 
 export function Layout({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    if (typeof window.scrollTo === 'function') {
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+      } catch {
+        // jsdom không hỗ trợ
+      }
+    }
+  }, [pathname])
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-sky-from via-[#FFD27C] to-sky-to font-sans text-ink relative flex flex-col overflow-x-hidden selection:bg-leaf selection:text-white">
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-45">

@@ -76,9 +76,9 @@ export function HomePage() {
             <LeafIcon className="w-6 h-6" />
           </span>
           <div>
-            <h2 className="text-base md:text-lg font-extrabold text-bark">Hành trình 10.000 bóng râm</h2>
-            <p className="text-sm text-ink mt-0.5 leading-relaxed">
-              Mỗi chiếc lá sinh viên trồng trong trò chơi góp phần lan tỏa kiến thức bảo vệ cây xanh và bóng mát cho
+            <h2 className="text-lg md:text-xl font-extrabold text-bark">Hành trình 10.000 bóng râm</h2>
+            <p className="text-base md:text-[17px] font-medium text-ink mt-1 leading-relaxed">
+              Mỗi chiếc lá bạn trồng trong trò chơi góp phần lan tỏa kiến thức bảo vệ cây xanh và bóng mát cho
               người lao động ngoài trời tại Hà Nội.
             </p>
           </div>
