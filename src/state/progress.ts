@@ -21,6 +21,11 @@ export function applyRoundResult(p: Progress, correct: number): Progress {
   return { ...p, leaves: p.leaves + r.leaves, coins: p.coins + r.coins }
 }
 
+export function addLeaves(p: Progress, count: number): Progress {
+  if (count <= 0) return p
+  return { ...p, leaves: p.leaves + count }
+}
+
 export function buyItem(p: Progress, item: ShopItem): BuyResult {
   if (p.owned.includes(item.id)) return { ok: false, reason: 'owned' }
   if (p.coins < item.price) return { ok: false, reason: 'insufficient', missing: item.price - p.coins }

@@ -1,10 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import sponsorTpgWhite from '../assets/sponsor-tpg-white.png'
+import { ContributeSpotModal } from '../components/ContributeSpotModal'
 import { ShadeMap } from '../components/ShadeMap'
 import { ArrowRightIcon, CrossIcon, LeafIcon, LightbulbIcon } from '../components/icons'
 import { pickRandomTip, type ArchitectTip } from '../content/architectTips'
-import { SHADE_SPOTS, type ShadeSpot } from '../content/shadeSpots'
+import {
+  SHADE_SPOTS,
+  SPOT_CATEGORIES,
+  VERIFICATION_LABELS,
+  type ShadeSpot,
+  type SpotCategory,
+  type SpotVerificationStatus,
+} from '../content/shadeSpots'
+import { useProgress } from '../state/ProgressContext'
+import { loadCommunitySpots, saveCommunitySpots } from '../state/spotStorage'
 
 const initials = (name: string) =>
   name
@@ -15,11 +25,40 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase()
 
+const getCategoryLabel = (category: SpotCategory) =>
+  SPOT_CATEGORIES.find((c) => c.id === category)?.shortLabel ?? 'Điểm dừng công cộng'
+
+const getVerificationBadgeClass = (status: SpotVerificationStatus) =>
+  status === 'verified' ? 'bg-leaf text-white' : 'bg-[#FFE7A3] text-[#944A00]'
+
 export function MapPage() {
+  const { addLeaves } = useProgress()
+  const [communitySpots, setCommunitySpots] = useState<ShadeSpot[]>(() => loadCommunitySpots())
   const [selectedSpot, setSelectedSpot] = useState<ShadeSpot | null>(null)
+  const [isContributeOpen, setIsContributeOpen] = useState(false)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [recenterSignal, setRecenterSignal] = useState(0)
+  const [focusTarget, setFocusTarget] = useState<{ lat: number; lng: number; signal: number }>()
   const [currentTip, setCurrentTip] = useState<ArchitectTip>(() => pickRandomTip())
   const [isTipCollapsed, setIsTipCollapsed] = useState(false)
+
+  const allSpots = useMemo(() => [...SHADE_SPOTS, ...communitySpots], [communitySpots])
+
+  function handleContributeSubmit(newSpot: ShadeSpot) {
+    const next = [newSpot, ...communitySpots]
+    setCommunitySpots(next)
+    saveCommunitySpots(next)
+    addLeaves(5)
+    setIsContributeOpen(false)
+    setFocusTarget((prev) => ({
+      lat: newSpot.coordinates.lat,
+      lng: newSpot.coordinates.lng,
+      signal: (prev?.signal ?? 0) + 1,
+    }))
+    setSuccessMessage(
+      `Đã ghi nhận "${newSpot.name}" với nhãn "Cộng đồng đề xuất" (sẽ chuyển sang "Đã xác thực bởi Keep The SHADE" sau khi kiểm duyệt). SHADE vừa được cộng +5 lá!`,
+    )
+  }
 
   useEffect(() => {
     if (!selectedSpot) return
@@ -57,20 +96,39 @@ export function MapPage() {
           </p>
         </div>
 
-        <a
-          href="mailto:keeptheshade@gmail.com?subject=%C4%90%C3%B3ng%20g%C3%B3p%20%C4%91i%E1%BB%83m%20B%E1%BA%A3n%20%C4%91%E1%BB%93%20B%C3%B3ng%20M%C3%A1t"
+        <button
+          type="button"
+          onClick={() => setIsContributeOpen(true)}
           className="shrink-0 min-h-[44px] px-5 rounded-full bg-leaf text-white font-extrabold text-sm inline-flex items-center justify-center gap-2 shadow-[0_3px_0_#1B4D1F] hover:brightness-105 transition"
         >
           <span>Đóng góp điểm mới</span>
           <ArrowRightIcon className="w-4 h-4" />
-        </a>
+        </button>
       </section>
+
+      {successMessage && (
+        <div
+          role="status"
+          className="rounded-2xl bg-leaf-soft border border-leaf/25 px-5 py-3.5 text-sm font-semibold text-bark flex items-start justify-between gap-3"
+        >
+          <p className="leading-snug">{successMessage}</p>
+          <button
+            type="button"
+            onClick={() => setSuccessMessage(null)}
+            aria-label="Đóng thông báo"
+            className="shrink-0 w-7 h-7 rounded-full bg-white/80 text-bark flex items-center justify-center hover:bg-white transition"
+          >
+            <CrossIcon className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       <section className="relative rounded-[28px] overflow-hidden border-2 border-white/80 shadow-[0_12px_32px_-4px_rgba(74,52,38,0.12)] h-[440px] md:h-[540px] bg-white/60">
         <ShadeMap
-          spots={SHADE_SPOTS}
+          spots={allSpots}
           onSelectSpot={(spot) => setSelectedSpot(spot)}
           recenterSignal={recenterSignal}
+          focusTarget={focusTarget}
         />
 
         <button
@@ -156,10 +214,10 @@ export function MapPage() {
 
       <section aria-label="Danh sách điểm nghỉ chân" className="space-y-3">
         <h2 className="text-lg md:text-xl font-extrabold text-bark">
-          Điểm nghỉ chân hiện có ({SHADE_SPOTS.length})
+          Điểm nghỉ chân hiện có ({allSpots.length})
         </h2>
         <div className="grid gap-4">
-          {SHADE_SPOTS.map((spot) => (
+          {allSpots.map((spot) => (
             <button
               key={spot.id}
               type="button"
@@ -168,8 +226,13 @@ export function MapPage() {
             >
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-block rounded-full bg-leaf text-white px-3 py-0.5 text-xs font-bold">
-                    {spot.status}
+                  <span
+                    className={`inline-block rounded-full px-3 py-0.5 text-xs font-bold ${getVerificationBadgeClass(spot.verificationStatus)}`}
+                  >
+                    {VERIFICATION_LABELS[spot.verificationStatus]}
+                  </span>
+                  <span className="inline-block rounded-full bg-[#FFF1E6] text-bark px-3 py-0.5 text-xs font-bold">
+                    {getCategoryLabel(spot.category)}
                   </span>
                   {spot.isSample && (
                     <span className="inline-block rounded-full bg-[#FFE0CC] text-bark px-3 py-0.5 text-xs font-bold">
@@ -205,8 +268,13 @@ export function MapPage() {
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-block rounded-full bg-leaf text-white px-3 py-0.5 text-xs font-bold">
-                    {selectedSpot.status}
+                  <span
+                    className={`inline-block rounded-full px-3 py-0.5 text-xs font-bold ${getVerificationBadgeClass(selectedSpot.verificationStatus)}`}
+                  >
+                    {VERIFICATION_LABELS[selectedSpot.verificationStatus]}
+                  </span>
+                  <span className="inline-block rounded-full bg-[#FFF1E6] text-bark px-3 py-0.5 text-xs font-bold">
+                    {getCategoryLabel(selectedSpot.category)}
                   </span>
                   {selectedSpot.isSample && (
                     <span className="inline-block rounded-full bg-[#FFE0CC] text-bark px-3 py-0.5 text-xs font-bold">
@@ -246,28 +314,60 @@ export function MapPage() {
               {selectedSpot.description}
             </p>
 
-            <div className="space-y-2">
-              <h3 className="text-sm font-extrabold text-bark">Tiện ích tại điểm</h3>
-              <ul className="flex flex-wrap gap-2">
-                {selectedSpot.amenities.map((item) => (
-                  <li
-                    key={item}
-                    className="rounded-full bg-leaf-soft text-leaf px-3 py-1 text-xs font-bold"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {selectedSpot.photos && selectedSpot.photos.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="text-sm font-extrabold text-bark">Ảnh thực tế tại điểm</h3>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {selectedSpot.photos.map((src, idx) => (
+                    <img
+                      key={idx}
+                      src={src}
+                      alt={`${selectedSpot.name} - ảnh ${idx + 1}`}
+                      className="w-full h-36 object-cover rounded-2xl border border-bark/10"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {selectedSpot.amenities.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="text-sm font-extrabold text-bark">Tiện ích tại điểm</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {selectedSpot.amenities.map((item) => (
+                    <li
+                      key={item}
+                      className="rounded-full bg-leaf-soft text-leaf px-3 py-1 text-xs font-bold"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {selectedSpot.safetyCommitments && selectedSpot.safetyCommitments.length > 0 && (
+              <div className="space-y-2">
+                <h3 className="text-sm font-extrabold text-bark">Cam kết an toàn đã xác nhận</h3>
+                <ul className="space-y-1.5 text-xs sm:text-sm text-ink bg-[#FFF8EC] rounded-2xl p-3.5">
+                  {selectedSpot.safetyCommitments.map((item) => (
+                    <li key={item} className="flex items-start gap-2">
+                      <span className="text-leaf font-extrabold">✓</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <div className="space-y-2.5">
               <h3 className="text-sm font-extrabold text-bark">
                 Cá nhân tham gia dựng ({selectedSpot.participants.length})
               </h3>
               <ul className="flex flex-wrap gap-2">
-                {selectedSpot.participants.map((person) => (
+                {selectedSpot.participants.map((person, idx) => (
                   <li
-                    key={person}
+                    key={`${person}-${idx}`}
                     className="inline-flex items-center gap-2 rounded-full bg-[#FFF1E6] pr-3 pl-1.5 py-1 text-xs font-bold text-bark"
                   >
                     <span
@@ -303,6 +403,12 @@ export function MapPage() {
         </div>,
           document.body,
         )}
+
+      <ContributeSpotModal
+        isOpen={isContributeOpen}
+        onClose={() => setIsContributeOpen(false)}
+        onSubmit={handleContributeSubmit}
+      />
     </div>
   )
 }

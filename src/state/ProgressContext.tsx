@@ -10,6 +10,7 @@ type ProgressApi = {
   progress: Progress
   startRound(): string[]
   finishRound(correct: number): boolean
+  addLeaves(count: number): void
   buy(itemId: string): BuyResult
   toggleEquip(itemId: string): void
   reset(): void
@@ -47,6 +48,13 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [commit],
   )
 
+  const addLeaves = useCallback(
+    (count: number) => {
+      commit(logic.addLeaves(current.current, count))
+    },
+    [commit],
+  )
+
   const buy = useCallback(
     (itemId: string): BuyResult => {
       const item = getShopItem(itemId)
@@ -72,8 +80,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, [commit])
 
   const value = useMemo(
-    () => ({ progress, startRound, finishRound, buy, toggleEquip, reset }),
-    [progress, startRound, finishRound, buy, toggleEquip, reset],
+    () => ({ progress, startRound, finishRound, addLeaves, buy, toggleEquip, reset }),
+    [progress, startRound, finishRound, addLeaves, buy, toggleEquip, reset],
   )
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>
 }
