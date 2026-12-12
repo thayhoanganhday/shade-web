@@ -30,9 +30,13 @@ describe('AboutPage', () => {
       'href',
       '/tro-choi',
     )
-    expect(screen.getByText('Đơn vị đồng hành & Cố vấn chuyên môn')).toBeInTheDocument()
+    expect(screen.getByText('Đồng hành truyền thông')).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: /Think Playgrounds — Đơn vị đồng hành & Cố vấn chuyên môn/i }),
+      screen.getByRole('link', { name: /PanNature — Đồng hành truyền thông/i }),
+    ).toHaveAttribute('href', 'https://nature.org.vn/vn/')
+    expect(screen.getByText('Cố vấn chuyên môn')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /Think Playgrounds — Cố vấn chuyên môn/i }),
     ).toHaveAttribute('href', 'https://sanchoi.org/')
   })
 

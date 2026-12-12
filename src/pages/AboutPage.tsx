@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import sponsorPannatureWhite from '../assets/sponsor-pannature-white.jpg'
 import sponsorTpgWhite from '../assets/sponsor-tpg-white.png'
 import { Shade } from '../components/Shade'
 import { ABOUT_HERO, ABOUT_SECTIONS } from '../content/about'
@@ -85,23 +86,46 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="flex flex-col items-center text-center gap-3 py-2">
-        <p className="text-sm md:text-base font-bold text-bark/85 tracking-wide">
-          Đơn vị đồng hành &amp; Cố vấn chuyên môn
-        </p>
-        <a
-          href="https://sanchoi.org/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Think Playgrounds — Đơn vị đồng hành & Cố vấn chuyên môn"
-          className="group inline-flex rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
-        >
-          <img
-            src={sponsorTpgWhite}
-            alt="Think Playgrounds"
-            className="w-24 h-24 md:w-28 md:h-28 rounded-full object-cover shadow-[0_8px_24px_rgba(74,52,38,0.14)] transition-transform duration-200 group-hover:scale-105"
-          />
-        </a>
+      <section className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-10 max-w-[560px] mx-auto py-2">
+        <div className="flex flex-col items-center text-center gap-3">
+          <p className="text-sm md:text-base font-bold text-bark/85 tracking-wide">
+            Đồng hành truyền thông
+          </p>
+          <a
+            href="https://nature.org.vn/vn/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="PanNature — Đồng hành truyền thông"
+            className="group inline-flex rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
+          >
+            <div className="w-24 h-24 md:w-28 md:h-28 rounded-2xl bg-white p-2 shadow-[0_8px_24px_rgba(74,52,38,0.14)] flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+              <img
+                src={sponsorPannatureWhite}
+                alt="PanNature"
+                className="w-full h-full object-contain"
+              />
+            </div>
+          </a>
+        </div>
+
+        <div className="flex flex-col items-center text-center gap-3">
+          <p className="text-sm md:text-base font-bold text-bark/85 tracking-wide">
+            Cố vấn chuyên môn
+          </p>
+          <a
+            href="https://sanchoi.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Think Playgrounds — Cố vấn chuyên môn"
+            className="group inline-flex rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
+          >
+            <img
+              src={sponsorTpgWhite}
+              alt="Think Playgrounds"
+              className="w-24 h-24 md:w-28 md:h-28 rounded-full object-cover shadow-[0_8px_24px_rgba(74,52,38,0.14)] transition-transform duration-200 group-hover:scale-105"
+            />
+          </a>
+        </div>
       </section>
 
       <section className="pt-2 flex flex-col items-center gap-4">

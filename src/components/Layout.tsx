@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import logoImg from '../assets/logo.png'
+import sponsorPannatureWhite from '../assets/sponsor-pannature-white.jpg'
 import sponsorTpgBrown from '../assets/sponsor-tpg-brown.png'
 import {
   FacebookIcon,
@@ -52,7 +53,7 @@ export function Layout({ children }: { children: ReactNode }) {
             <img
               src={logoImg}
               alt="Keep The SHADE"
-              className="h-14 lg:h-20 w-auto object-contain"
+              className="h-14 lg:h-16 xl:h-20 w-auto object-contain"
             />
           </Link>
 
@@ -101,23 +102,46 @@ export function Layout({ children }: { children: ReactNode }) {
               </a>
             </div>
 
-            <div className="flex flex-col items-center lg:items-end gap-1.5">
-              <span className="text-xs font-semibold text-bark/80 tracking-tight whitespace-nowrap">
-                Bảo trợ truyền thông và chuyên môn
-              </span>
-              <a
-                href="https://sanchoi.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Think Playgrounds — Bảo trợ truyền thông và chuyên môn"
-                className="group inline-flex rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
-              >
-                <img
-                  src={sponsorTpgBrown}
-                  alt="Think Playgrounds"
-                  className="w-14 h-14 md:w-16 md:h-16 rounded-full object-cover shadow-sm transition-transform duration-200 group-hover:scale-105"
-                />
-              </a>
+            <div className="flex items-start justify-center lg:justify-end gap-5 md:gap-6">
+              <div className="flex flex-col items-center gap-1.5">
+                <span className="text-xs font-semibold text-bark/80 tracking-tight whitespace-nowrap">
+                  Bảo trợ truyền thông
+                </span>
+                <a
+                  href="https://nature.org.vn/vn/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="PanNature — Bảo trợ truyền thông"
+                  className="group inline-flex rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
+                >
+                  <div className="w-14 h-14 md:w-16 md:h-16 rounded-xl bg-white p-1 shadow-sm flex items-center justify-center transition-transform duration-200 group-hover:scale-105">
+                    <img
+                      src={sponsorPannatureWhite}
+                      alt="PanNature"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                </a>
+              </div>
+
+              <div className="flex flex-col items-center gap-1.5">
+                <span className="text-xs font-semibold text-bark/80 tracking-tight whitespace-nowrap">
+                  Cố vấn chuyên môn
+                </span>
+                <a
+                  href="https://sanchoi.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Think Playgrounds — Cố vấn chuyên môn"
+                  className="group inline-flex rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
+                >
+                  <img
+                    src={sponsorTpgBrown}
+                    alt="Think Playgrounds"
+                    className="w-14 h-14 md:w-16 md:h-16 rounded-full object-cover shadow-sm transition-transform duration-200 group-hover:scale-105"
+                  />
+                </a>
+              </div>
             </div>
           </div>
         </div>

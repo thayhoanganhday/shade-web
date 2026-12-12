@@ -5,7 +5,7 @@ import { ProgressProvider } from '../state/ProgressContext'
 import { Layout } from './Layout'
 
 describe('Layout', () => {
-  it('hiện thông tin nhà tài trợ Think Playgrounds trong Footer', () => {
+  it('hiện thông tin PanNature và Think Playgrounds trong Footer', () => {
     render(
       <MemoryRouter>
         <ProgressProvider>
@@ -15,9 +15,13 @@ describe('Layout', () => {
         </ProgressProvider>
       </MemoryRouter>,
     )
-    expect(screen.getByText('Bảo trợ truyền thông và chuyên môn')).toBeInTheDocument()
+    expect(screen.getByText('Bảo trợ truyền thông')).toBeInTheDocument()
     expect(
-      screen.getByRole('link', { name: /Think Playgrounds — Bảo trợ truyền thông và chuyên môn/i }),
+      screen.getByRole('link', { name: /PanNature — Bảo trợ truyền thông/i }),
+    ).toHaveAttribute('href', 'https://nature.org.vn/vn/')
+    expect(screen.getByText('Cố vấn chuyên môn')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /Think Playgrounds — Cố vấn chuyên môn/i }),
     ).toHaveAttribute('href', 'https://sanchoi.org/')
   })
 })
