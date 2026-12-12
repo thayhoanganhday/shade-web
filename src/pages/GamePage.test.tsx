@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { FUN_FACTS, pickRandomFact } from '../content/funFacts'
 import { QUESTIONS } from '../content/questions'
 import { ProgressProvider } from '../state/ProgressContext'
 import { GamePage } from './GamePage'
@@ -31,7 +32,7 @@ const stored = () => JSON.parse(localStorage.getItem('shade:v1')!)
 
 const DIFFICULTY_LABEL = { easy: 'Dễ', medium: 'Vừa', hard: 'Khó' } as const
 const DIFFICULTY_CARD_BG = {
-  easy: 'bg-leaf',
+  easy: 'bg-[#C8E6C9]',
   medium: 'bg-[#F3DCAB]',
   hard: 'bg-[#B91C1C]',
 } as const
@@ -133,5 +134,33 @@ describe('GamePage', () => {
     const second = await playRound(user)
     expect(second.filter((id) => first.includes(id))).toEqual([])
     expect(stored()).toMatchObject({ leaves: 2, coins: 100 })
+  })
+
+  it('màn hình bắt đầu và kết quả hiện box "Có thể bạn chưa biết" và không còn Campus rank', async () => {
+    const user = userEvent.setup()
+    renderGame()
+
+    expect(screen.getByText('Có thể bạn chưa biết')).toBeInTheDocument()
+    expect(screen.queryByText('Mẹo Xanh Hà Nội Hôm Nay')).toBeNull()
+    expect(FUN_FACTS.some((f) => screen.queryByText(f) !== null)).toBe(true)
+
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+    await playRound(user)
+
+    expect(screen.queryByText(/Campus rank/i)).toBeNull()
+    expect(screen.getByText('Có thể bạn chưa biết')).toBeInTheDocument()
+    expect(FUN_FACTS.some((f) => screen.queryByText(f) !== null)).toBe(true)
+  })
+
+  it('pickRandomFact trả về fact trong FUN_FACTS và tôn trọng exclude', () => {
+    const fact = pickRandomFact()
+    expect(FUN_FACTS).toContain(fact)
+
+    const excluded = FUN_FACTS[0]
+    for (let i = 0; i < 10; i++) {
+      const picked = pickRandomFact(excluded, () => i / 10)
+      expect(FUN_FACTS).toContain(picked)
+      expect(picked).not.toBe(excluded)
+    }
   })
 })

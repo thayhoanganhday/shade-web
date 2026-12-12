@@ -13,6 +13,7 @@ import {
   ResetIcon,
 } from '../components/icons'
 import { Shade } from '../components/Shade'
+import { pickRandomFact } from '../content/funFacts'
 import { getQuestion } from '../content/questions'
 import { shuffle } from '../game/deck'
 import { COINS_PER_CORRECT, ROUND_SIZE, roundReward } from '../game/rewards'
@@ -44,10 +45,10 @@ const LETTERS = ['A', 'B', 'C', 'D']
 const DIFFICULTY_META: Record<Difficulty, DifficultyStyle> = {
   easy: {
     label: 'Dễ',
-    cardClass: 'bg-leaf shadow-[0_14px_36px_-6px_rgba(27,77,31,0.45)]',
-    promptClass: 'text-white',
-    tagClass: 'bg-white/15 text-[#DCEDC1]',
-    badgeClass: 'bg-[#A0F399] text-[#005312]',
+    cardClass: 'bg-[#C8E6C9] ring-1 ring-[#81C784]/70 shadow-[0_14px_36px_-6px_rgba(46,125,50,0.18)]',
+    promptClass: 'text-[#144318]',
+    tagClass: 'bg-[#1B5E20]/10 text-[#1B5E20]',
+    badgeClass: 'bg-[#2E7D32] text-white',
     answeredTagClass: 'bg-white text-leaf',
     optionHoverClass: 'hover:bg-[#F1F8E9]',
     optionBadgeClass: 'bg-leaf-soft text-leaf',
@@ -301,6 +302,7 @@ export function GamePage() {
 }
 
 function StartScreen({ onStart }: { onStart: () => void }) {
+  const [fact] = useState(() => pickRandomFact())
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -351,20 +353,23 @@ function StartScreen({ onStart }: { onStart: () => void }) {
         </div>
       </div>
 
-      <div className="rounded-[24px] bg-white/85 px-5 py-4 flex items-start gap-3 shadow-[0_8px_20px_-6px_rgba(74,52,38,0.08)]">
-        <span
-          aria-hidden="true"
-          className="w-9 h-9 rounded-full bg-[#FFE7A3] text-[#944A00] flex items-center justify-center shrink-0"
-        >
-          <LightbulbIcon className="w-5 h-5" />
-        </span>
-        <div>
-          <p className="text-xs font-extrabold text-bark">Mẹo Xanh Hà Nội Hôm Nay</p>
-          <p className="text-sm text-ink mt-0.5">
-            Cây sấu và cây xà cừ cổ thụ ở đường Phan Đình Phùng giúp nhiệt độ mặt đường giảm tới 4–6°C vào những ngày
-            nắng đỉnh điểm 40°C!
-          </p>
-        </div>
+      <FunFactBox fact={fact} />
+    </div>
+  )
+}
+
+function FunFactBox({ fact }: { fact: string }) {
+  return (
+    <div className="rounded-[24px] bg-white/85 px-5 py-4 flex items-start gap-3 shadow-[0_8px_20px_-6px_rgba(74,52,38,0.08)]">
+      <span
+        aria-hidden="true"
+        className="w-9 h-9 rounded-full bg-[#FFE7A3] text-[#944A00] flex items-center justify-center shrink-0"
+      >
+        <LightbulbIcon className="w-5 h-5" />
+      </span>
+      <div>
+        <p className="text-xs font-extrabold text-bark">Có thể bạn chưa biết</p>
+        <p className="text-sm text-ink mt-0.5">{fact}</p>
       </div>
     </div>
   )
@@ -381,6 +386,7 @@ function ResultScreen({
   equipped: Parameters<typeof Shade>[0]['equipped']
   onAgain: () => void
 }) {
+  const [fact] = useState(() => pickRandomFact())
   const reward = roundReward(correct)
   const headline = correct >= 8 ? 'Xuất sắc!' : correct >= 5 ? 'Làm tốt lắm!' : 'Cảm ơn bạn đã chơi!'
   return (
@@ -424,13 +430,11 @@ function ResultScreen({
           </div>
         </div>
 
-        <div className="mt-4 rounded-2xl bg-[#FFF1EA] px-4 py-2.5 flex flex-wrap items-center justify-center gap-3 text-xs font-bold text-ink">
+        <div className="mt-4 rounded-2xl bg-[#FFF1EA] px-4 py-2.5 flex items-center justify-center text-xs font-bold text-ink">
           <span className="inline-flex items-center gap-1">
             <FlameIcon className="w-4 h-4 text-[#FF8A1F]" />
             <span>Chuỗi xanh: 3 ngày liên tiếp</span>
           </span>
-          <span aria-hidden="true">·</span>
-          <span>Campus rank: #14 ĐH Bách Khoa</span>
         </div>
 
         <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
@@ -445,21 +449,7 @@ function ResultScreen({
         </div>
       </div>
 
-      <div className="rounded-[24px] bg-white/85 px-5 py-4 flex items-start gap-3 shadow-[0_8px_20px_-6px_rgba(74,52,38,0.08)]">
-        <span
-          aria-hidden="true"
-          className="w-9 h-9 rounded-full bg-[#FFE7A3] text-[#944A00] flex items-center justify-center shrink-0"
-        >
-          <LightbulbIcon className="w-5 h-5" />
-        </span>
-        <div>
-          <p className="text-xs font-extrabold text-bark">Mẹo xanh phố thị hôm nay</p>
-          <p className="text-sm text-ink mt-0.5">
-            Hãy đem theo bình nước cá nhân khi lên giảng đường hoặc đi cà phê cùng nhóm để giảm rác nhựa làm nghẽn cống
-            rãnh mùa mưa Hà Nội!
-          </p>
-        </div>
-      </div>
+      <FunFactBox fact={fact} />
     </div>
   )
 }
