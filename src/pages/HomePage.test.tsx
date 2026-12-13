@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { HANOI_WEATHER_CACHE_KEY, todayDateKey } from '../lib/hanoiWeather'
 import { shadeLine } from '../lib/shadeLines'
 import { ProgressProvider } from '../state/ProgressContext'
 import { initialProgress } from '../state/storage'
@@ -16,6 +17,10 @@ const renderHome = () =>
   )
 
 describe('HomePage', () => {
+  beforeEach(() => {
+    localStorage.clear()
+  })
+
   it('người mới: 0 lá, 0 xu, câu thoại trụi lá, nút Chơi ngay dẫn tới game', () => {
     renderHome()
     expect(screen.getByText('0 lá')).toBeInTheDocument()
@@ -48,5 +53,24 @@ describe('HomePage', () => {
     expect(screen.getByText(/Cộng đồng đã phủ xanh/i)).toHaveTextContent(
       'Cộng đồng đã phủ xanh 43,1% cho mục tiêu 1.000 bóng râm',
     )
+  })
+
+  it('hiển thị nhiệt độ từ cache hôm nay: < 25°C dùng "bảo vệ", > 25°C dùng "che nắng"', () => {
+    localStorage.setItem(
+      HANOI_WEATHER_CACHE_KEY,
+      JSON.stringify({ date: todayDateKey(), temperature: 21 }),
+    )
+    const { unmount } = renderHome()
+    expect(screen.getByText('Hôm nay Hà Nội 21°C')).toBeInTheDocument()
+    expect(screen.getByText(shadeLine(0, 21))).toBeInTheDocument()
+    unmount()
+
+    localStorage.setItem(
+      HANOI_WEATHER_CACHE_KEY,
+      JSON.stringify({ date: todayDateKey(), temperature: 31 }),
+    )
+    renderHome()
+    expect(screen.getByText('Hôm nay Hà Nội 31°C')).toBeInTheDocument()
+    expect(screen.getByText(shadeLine(0, 31))).toBeInTheDocument()
   })
 })

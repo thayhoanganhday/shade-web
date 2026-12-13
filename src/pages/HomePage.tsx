@@ -5,20 +5,22 @@ import { ArrowRightIcon, BrushIcon, ChatIcon, GamepadIcon, LeafIcon, SunIcon } f
 import { Shade } from '../components/Shade'
 import { Wardrobe } from '../components/Wardrobe'
 import { SHADE_SPOTS } from '../content/shadeSpots'
+import { useHanoiTemperature } from '../lib/hanoiWeather'
 import { shadeLine } from '../lib/shadeLines'
 import { computeCommunityStats } from '../state/communityStats'
 import { useProgress } from '../state/ProgressContext'
 
 export function HomePage() {
   const { progress } = useProgress()
+  const temperature = useHanoiTemperature()
   const communityStats = computeCommunityStats(progress.leaves, SHADE_SPOTS)
 
   return (
     <div className="space-y-8 md:space-y-10">
       <Counters leaves={progress.leaves} coins={progress.coins} />
 
-      <section className="grid gap-6 md:grid-cols-[1fr_1fr] md:items-center">
-        <div className="relative mx-auto w-full max-w-[320px]">
+      <section className="grid gap-6 lg:gap-8 md:grid-cols-[1.25fr_0.85fr] md:items-center">
+        <div className="relative mx-auto w-full max-w-[300px] md:max-w-[390px] lg:max-w-[430px]">
           <Shade
             leaves={progress.leaves}
             equipped={progress.equipped}
@@ -29,23 +31,31 @@ export function HomePage() {
           </p>
         </div>
 
-        <div className="relative rounded-[28px] bg-white/95 p-6 md:p-7 shadow-[0_14px_34px_-6px_rgba(74,52,38,0.12)]">
+        <div className="relative w-full max-w-[360px] mx-auto md:mx-0 md:justify-self-start rounded-[24px] bg-white/95 p-4 md:p-5 shadow-[0_14px_34px_-6px_rgba(74,52,38,0.12)]">
           <span
             aria-hidden="true"
-            className="hidden md:block absolute -left-3 top-12 w-6 h-6 rotate-45 bg-white/95"
+            className="hidden md:block absolute -left-2 top-9 w-4 h-4 rotate-45 bg-white/95"
           />
           <span
             aria-hidden="true"
-            className="md:hidden absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 rotate-45 bg-white/95"
+            className="md:hidden absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 rotate-45 bg-white/95"
           />
           <div className="flex items-center gap-2 text-leaf">
-            <ChatIcon className="w-5 h-5" />
-            <p className="text-sm font-extrabold tracking-wide">LỜI NHẮN TỪ SHADE</p>
+            <ChatIcon className="w-4 h-4" />
+            <p className="text-xs font-extrabold tracking-wide">LỜI NHẮN TỪ SHADE</p>
           </div>
-          <p className="mt-2.5 text-lg leading-relaxed text-bark font-medium">{shadeLine(progress.leaves)}</p>
-          <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#FFF1EA] px-3.5 py-1 text-xs font-bold text-[#944A00]">
-            <SunIcon className="w-4 h-4 text-[#FF8A1F]" />
-            <span>Hôm nay Hà Nội 36°C</span>
+          <p className="mt-2 text-sm md:text-[15px] leading-relaxed text-bark font-medium">
+            {shadeLine(progress.leaves, temperature)}
+          </p>
+          <div
+            className={`mt-3.5 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold ${
+              temperature < 25 ? 'bg-[#E8F4FD] text-[#1E5680]' : 'bg-[#FFF1EA] text-[#944A00]'
+            }`}
+          >
+            <SunIcon
+              className={`w-4 h-4 ${temperature < 25 ? 'text-[#2B7CB3]' : 'text-[#FF8A1F]'}`}
+            />
+            <span>Hôm nay Hà Nội {temperature}°C</span>
           </div>
         </div>
       </section>

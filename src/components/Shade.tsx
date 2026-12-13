@@ -194,27 +194,175 @@ export function ItemArt({ id }: { id: string }): ReactNode {
       )
     case 'scarf-red':
       return (
-        <g data-item={id}>
-          <path d="M126,192 L138,192 L142,222 L132,218 L124,222 Z" fill="#C62828" stroke="#7F1D1D" strokeWidth={2} strokeLinejoin="round" />
-          <rect x={96} y={184} width={48} height={14} rx={7} fill="#E53935" stroke="#7F1D1D" strokeWidth={2} />
-          <line x1={104} y1={191} x2={136} y2={191} stroke="#FFCDD2" strokeWidth={2} strokeDasharray="4 3" strokeLinecap="round" />
+        <g data-item={id} strokeLinejoin="round" strokeLinecap="round">
+          {/* Tà ngắn phía sau */}
+          <path
+            d="M124,193 C122,204 120,213 121,219 C125,221 129,220 131,218 C131,210 132,201 134,193 Z"
+            fill="#C93B34"
+            stroke="#7F1D1D"
+            strokeWidth={1.5}
+          />
+          {/* Tà dài rủ cong mềm */}
+          <path
+            d="M130,192 C137,202 141,213 139,224 C135,226 130,225 127,223 C129,213 127,202 124,193 Z"
+            fill="#E5534B"
+            stroke="#7F1D1D"
+            strokeWidth={1.6}
+          />
+          {/* Tua rua mềm */}
+          <path
+            d="M129,224 L128,228 M133,225 L133,229 M137,225 L138,228"
+            stroke="#FFCDD2"
+            strokeWidth={1.5}
+          />
+          {/* Vòng khăn uốn cong ôm cổ */}
+          <path
+            d="M95,186 Q120,195 144,186 C147,186 147,194 143,195 Q120,204 96,195 C92,194 92,186 95,186 Z"
+            fill="#E5534B"
+            stroke="#7F1D1D"
+            strokeWidth={1.6}
+          />
+          {/* Nút thắt bo tròn mềm bên phải */}
+          <path
+            d="M126,188 C131,186 137,188 138,193 C138,197 132,199 127,197 C124,195 123,190 126,188 Z"
+            fill="#C93B34"
+            stroke="#7F1D1D"
+            strokeWidth={1.5}
+          />
+          {/* Đường chỉ đứt nét cong + nhấn sáng */}
+          <path
+            d="M101,191 Q114,196 125,193"
+            fill="none"
+            stroke="#FFCDD2"
+            strokeWidth={1.7}
+            strokeDasharray="3.5 3"
+          />
+          <path
+            d="M99,188 Q118,195 140,188"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth={1.4}
+            opacity={0.35}
+          />
         </g>
       )
     case 'scarf-plaid':
       return (
-        <g data-item={id}>
-          <path d="M126,192 L138,192 L142,222 L132,218 L124,222 Z" fill="#8D6E63" stroke="#4E342E" strokeWidth={2} strokeLinejoin="round" />
-          <rect x={96} y={184} width={48} height={14} rx={7} fill="#D7CCC8" stroke="#4E342E" strokeWidth={2} />
-          <path d="M106,184 V198 M118,184 V198 M130,184 V198" stroke="#8D6E63" strokeWidth={2} />
-          <line x1={98} y1={191} x2={142} y2={191} stroke="#A1887F" strokeWidth={2} />
+        <g data-item={id} strokeLinejoin="round" strokeLinecap="round">
+          {/* Tà ngắn phía sau */}
+          <path
+            d="M124,193 C122,204 120,213 121,219 C125,221 129,220 131,218 C131,210 132,201 134,193 Z"
+            fill="#B58D6F"
+            stroke="#4E342E"
+            strokeWidth={1.5}
+          />
+          {/* Tà dài rủ cong mềm */}
+          <path
+            d="M130,192 C137,202 141,213 139,224 C135,226 130,225 127,223 C129,213 127,202 124,193 Z"
+            fill="#E6D7C7"
+            stroke="#4E342E"
+            strokeWidth={1.6}
+          />
+          {/* Sọc caro mềm trên tà */}
+          <path
+            d="M132,198 Q135,210 133,223 M129,211 Q134,213 139,211"
+            fill="none"
+            stroke="#B58D6F"
+            strokeWidth={1.5}
+          />
+          {/* Tua rua kem */}
+          <path
+            d="M129,224 L128,228 M133,225 L133,229 M137,225 L138,228"
+            stroke="#FFF8EC"
+            strokeWidth={1.5}
+          />
+          {/* Vòng khăn uốn cong ôm cổ */}
+          <path
+            d="M95,186 Q120,195 144,186 C147,186 147,194 143,195 Q120,204 96,195 C92,194 92,186 95,186 Z"
+            fill="#E6D7C7"
+            stroke="#4E342E"
+            strokeWidth={1.6}
+          />
+          {/* Sọc caro uốn cong theo vòng khăn */}
+          <path
+            d="M104,189 Q105,194 104,197 M114,191 Q115,196 114,199 M124,190 Q125,195 124,198"
+            fill="none"
+            stroke="#B58D6F"
+            strokeWidth={1.6}
+          />
+          <path
+            d="M98,191 Q119,199 141,191"
+            fill="none"
+            stroke="#8D6E63"
+            strokeWidth={1.4}
+          />
+          {/* Nút thắt bo tròn mềm */}
+          <path
+            d="M126,188 C131,186 137,188 138,193 C138,197 132,199 127,197 C124,195 123,190 126,188 Z"
+            fill="#B58D6F"
+            stroke="#4E342E"
+            strokeWidth={1.5}
+          />
+          <path
+            d="M99,188 Q118,195 140,188"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth={1.4}
+            opacity={0.35}
+          />
         </g>
       )
     case 'scarf-knit':
       return (
-        <g data-item={id}>
-          <path d="M126,192 L138,192 L142,222 L132,218 L124,222 Z" fill="#558B2F" stroke="#1B5E20" strokeWidth={2} strokeLinejoin="round" />
-          <rect x={96} y={184} width={48} height={14} rx={7} fill="#9CCC65" stroke="#1B5E20" strokeWidth={2} />
-          <path d="M104,189 Q110,194 116,189 Q122,194 128,189 Q134,194 138,189" fill="none" stroke="#DCEDC8" strokeWidth={2} strokeLinecap="round" />
+        <g data-item={id} strokeLinejoin="round" strokeLinecap="round">
+          {/* Tà ngắn phía sau */}
+          <path
+            d="M124,193 C122,204 120,213 121,219 C125,221 129,220 131,218 C131,210 132,201 134,193 Z"
+            fill="#689F38"
+            stroke="#1B5E20"
+            strokeWidth={1.5}
+          />
+          {/* Tà dài rủ cong mềm */}
+          <path
+            d="M130,192 C137,202 141,213 139,224 C135,226 130,225 127,223 C129,213 127,202 124,193 Z"
+            fill="#9CCC65"
+            stroke="#1B5E20"
+            strokeWidth={1.6}
+          />
+          {/* Tua rua xanh nhạt */}
+          <path
+            d="M129,224 L128,228 M133,225 L133,229 M137,225 L138,228"
+            stroke="#DCEDC8"
+            strokeWidth={1.5}
+          />
+          {/* Vòng khăn uốn cong ôm cổ */}
+          <path
+            d="M95,186 Q120,195 144,186 C147,186 147,194 143,195 Q120,204 96,195 C92,194 92,186 95,186 Z"
+            fill="#9CCC65"
+            stroke="#1B5E20"
+            strokeWidth={1.6}
+          />
+          {/* Sóng len uốn lượn mềm */}
+          <path
+            d="M100,191 Q105,195 110,192 Q115,196 120,193 Q125,196 129,192"
+            fill="none"
+            stroke="#DCEDC8"
+            strokeWidth={1.7}
+          />
+          {/* Nút thắt bo tròn mềm */}
+          <path
+            d="M126,188 C131,186 137,188 138,193 C138,197 132,199 127,197 C124,195 123,190 126,188 Z"
+            fill="#689F38"
+            stroke="#1B5E20"
+            strokeWidth={1.5}
+          />
+          <path
+            d="M99,188 Q118,195 140,188"
+            fill="none"
+            stroke="#FFFFFF"
+            strokeWidth={1.4}
+            opacity={0.35}
+          />
         </g>
       )
     case 'flower-hoasua':
@@ -250,7 +398,7 @@ export function ItemArt({ id }: { id: string }): ReactNode {
 export const SLOT_VIEWBOX: Record<Slot, string> = {
   background: '8 8 224 264',
   fence: '44 194 152 54',
-  scarf: '88 178 64 50',
+  scarf: '86 176 70 58',
   flower: '38 36 166 76',
 }
 
