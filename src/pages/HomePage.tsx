@@ -1,13 +1,17 @@
 import { Link } from 'react-router-dom'
+import { CommunityStatsBoard } from '../components/CommunityStatsBoard'
 import { Counters } from '../components/Counters'
 import { ArrowRightIcon, BrushIcon, ChatIcon, GamepadIcon, LeafIcon, SunIcon } from '../components/icons'
 import { Shade } from '../components/Shade'
 import { Wardrobe } from '../components/Wardrobe'
+import { SHADE_SPOTS } from '../content/shadeSpots'
 import { shadeLine } from '../lib/shadeLines'
+import { computeCommunityStats } from '../state/communityStats'
 import { useProgress } from '../state/ProgressContext'
 
 export function HomePage() {
   const { progress } = useProgress()
+  const communityStats = computeCommunityStats(progress.leaves, SHADE_SPOTS)
 
   return (
     <div className="space-y-8 md:space-y-10">
@@ -45,6 +49,15 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <CommunityStatsBoard
+        totalLeaves={communityStats.totalLeaves}
+        totalCompanions={communityStats.totalCompanions}
+        verifiedSpots={communityStats.verifiedSpots}
+        goal={communityStats.goal}
+        percentDisplay={communityStats.percentDisplay}
+        progressWidth={communityStats.progressWidth}
+      />
 
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
         <Link

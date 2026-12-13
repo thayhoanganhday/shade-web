@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { QUESTION_IDS_BY_DIFFICULTY } from '../content/questions'
 import { getShopItem } from '../content/shopItems'
 import type { Progress } from '../types'
+import { recordCommunityContribution } from './communityStats'
 import * as logic from './progress'
 import type { BuyResult } from './progress'
 import { initialProgress, loadProgress, saveProgress } from './storage'
@@ -42,7 +43,11 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     (correct: number) => {
       if (!activeRound.current) return false
       activeRound.current = null
-      commit(logic.applyRoundResult(current.current, correct))
+      const prevLeaves = current.current.leaves
+      const next = logic.applyRoundResult(current.current, correct)
+      const delta = next.leaves - prevLeaves
+      if (delta > 0) recordCommunityContribution(delta)
+      commit(next)
       return true
     },
     [commit],
@@ -50,6 +55,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const addLeaves = useCallback(
     (count: number) => {
+      if (count > 0) recordCommunityContribution(count)
       commit(logic.addLeaves(current.current, count))
     },
     [commit],

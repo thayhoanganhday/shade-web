@@ -25,6 +25,14 @@ describe('HomePage', () => {
     expect(screen.getByText(/Mỗi chiếc lá bạn trồng trong trò chơi/i)).toBeInTheDocument()
     expect(screen.queryByText(/sinh viên/i)).toBeNull()
     expect(screen.getByRole('link', { name: 'Tìm hiểu thêm' })).toHaveAttribute('href', '/ve-chung-toi')
+
+    expect(screen.getByText('428')).toBeInTheDocument()
+    expect(screen.getByText('120')).toBeInTheDocument()
+    expect(screen.getByText('4')).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Tiến trình phủ xanh mục tiêu 1.000 bóng râm' })).toBeInTheDocument()
+    expect(screen.getByText(/Cộng đồng đã phủ xanh/i)).toHaveTextContent(
+      'Cộng đồng đã phủ xanh 42,8% cho mục tiêu 1.000 bóng râm',
+    )
   })
 
   it('đọc tiến trình đã lưu', () => {
@@ -33,5 +41,12 @@ describe('HomePage', () => {
     expect(screen.getByText('3 lá')).toBeInTheDocument()
     expect(screen.getByText('120 xu')).toBeInTheDocument()
     expect(screen.getAllByTestId('leaf')).toHaveLength(3)
+
+    expect(screen.getByText('431')).toBeInTheDocument()
+    expect(screen.getByText('121')).toBeInTheDocument()
+    expect(screen.getByText('4')).toBeInTheDocument()
+    expect(screen.getByText(/Cộng đồng đã phủ xanh/i)).toHaveTextContent(
+      'Cộng đồng đã phủ xanh 43,1% cho mục tiêu 1.000 bóng râm',
+    )
   })
 })
