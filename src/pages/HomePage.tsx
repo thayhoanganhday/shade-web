@@ -99,7 +99,7 @@ export function HomePage() {
             <LeafIcon className="w-6 h-6" />
           </span>
           <div>
-            <h2 className="text-lg md:text-xl font-extrabold text-bark">Hành trình 10.000 bóng râm</h2>
+            <h2 className="text-lg md:text-xl font-extrabold text-bark">Hành trình 1.000 bóng râm</h2>
             <p className="text-base md:text-[17px] font-medium text-ink mt-1 leading-relaxed">
               Mỗi chiếc lá bạn trồng trong trò chơi góp phần lan tỏa kiến thức bảo vệ cây xanh và bóng mát cho
               người lao động ngoài trời tại Hà Nội.

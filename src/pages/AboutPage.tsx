@@ -55,7 +55,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="border-t border-bark/10 pt-8 md:pt-10 grid gap-6 md:grid-cols-[1.6fr_1fr] md:items-center">
+      <section className="border-t border-bark/10 pt-8 md:pt-10 grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
         <div className="space-y-3">
           <span className={`inline-block rounded-full px-3.5 py-1 text-xs font-bold ${TAG_TONES[2]}`}>
             {shade.tag}
@@ -70,7 +70,7 @@ export function AboutPage() {
         <Shade
           leaves={7}
           equipped={{ fence: 'fence-wood' }}
-          className="w-40 md:w-48 mx-auto drop-shadow-[0_12px_20px_rgba(74,52,38,0.14)]"
+          className="w-52 md:w-64 mx-auto drop-shadow-[0_12px_20px_rgba(74,52,38,0.14)]"
         />
       </section>
 

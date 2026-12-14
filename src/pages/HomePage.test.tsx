@@ -29,6 +29,8 @@ describe('HomePage', () => {
     expect(screen.getByRole('link', { name: 'Chơi ngay' })).toHaveAttribute('href', '/tro-choi')
     expect(screen.getByText(/Mỗi chiếc lá bạn trồng trong trò chơi/i)).toBeInTheDocument()
     expect(screen.queryByText(/sinh viên/i)).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Hành trình 1.000 bóng râm' })).toBeInTheDocument()
+    expect(screen.queryByText(/10\.000 bóng râm/i)).toBeNull()
     expect(screen.getByRole('link', { name: 'Tìm hiểu thêm' })).toHaveAttribute('href', '/ve-chung-toi')
 
     expect(screen.getByText('428')).toBeInTheDocument()
