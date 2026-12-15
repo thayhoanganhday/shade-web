@@ -1,12 +1,12 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { QUESTION_IDS_BY_DIFFICULTY } from '../content/questions'
 import { getShopItem } from '../content/shopItems'
 import type { Progress } from '../types'
 import { recordCommunityContribution } from './communityStats'
 import {
   consumeDailyPlay,
+  DAILY_PLAYS_KEY,
   getDailyLimitState,
-  resetDailyPlays,
   type DailyLimitState,
 } from './dailyLimit'
 import * as logic from './progress'
@@ -42,16 +42,37 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setProgress(next)
   }, [])
 
+  const syncDailyLimit = useCallback(() => {
+    const latest = getDailyLimitState()
+    dailyLimitRef.current = latest
+    setDailyLimit(latest)
+    return latest
+  }, [])
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === DAILY_PLAYS_KEY) syncDailyLimit()
+    }
+    const onFocus = () => syncDailyLimit()
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('focus', onFocus)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('focus', onFocus)
+    }
+  }, [syncDailyLimit])
+
   const startRound = useCallback(() => {
-    const latestLimit = getDailyLimitState()
-    dailyLimitRef.current = latestLimit
-    setDailyLimit(latestLimit)
+    const latestLimit = syncDailyLimit()
     if (!latestLimit.canPlay) return []
     const { progress: next, roundIds } = logic.startRound(current.current, QUESTION_IDS_BY_DIFFICULTY)
     activeRound.current = roundIds
     pendingDeck.current = next.deck
+    const nextLimit = consumeDailyPlay()
+    dailyLimitRef.current = nextLimit
+    setDailyLimit(nextLimit)
     return roundIds
-  }, [])
+  }, [syncDailyLimit])
 
   const finishRound = useCallback(
     (correct: number) => {
@@ -65,12 +86,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       const delta = next.leaves - prevLeaves
       if (delta > 0) recordCommunityContribution(delta)
       commit(next)
-      const nextLimit = consumeDailyPlay()
-      dailyLimitRef.current = nextLimit
-      setDailyLimit(nextLimit)
+      syncDailyLimit()
       return true
     },
-    [commit],
+    [commit, syncDailyLimit],
   )
 
   const addLeaves = useCallback(
@@ -103,10 +122,6 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const reset = useCallback(() => {
     activeRound.current = null
     pendingDeck.current = null
-    resetDailyPlays()
-    const freshLimit = getDailyLimitState()
-    dailyLimitRef.current = freshLimit
-    setDailyLimit(freshLimit)
     commit(initialProgress())
   }, [commit])
 

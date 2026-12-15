@@ -15,22 +15,40 @@ export type DailyLimitState = {
   canPlay: boolean
 }
 
-export function loadDailyPlays(dateKey: string = todayDateKey()): DailyPlaysRecord {
+let memoryFallback: DailyPlaysRecord | null = null
+
+function parseRecord(raw: string | null, dateKey: string): number | null {
+  if (!raw) return null
   try {
-    const raw = localStorage.getItem(DAILY_PLAYS_KEY)
-    if (!raw) return { date: dateKey, used: 0 }
     const parsed = JSON.parse(raw) as Partial<DailyPlaysRecord> | null
-    if (!parsed || typeof parsed !== 'object' || parsed.date !== dateKey) {
-      return { date: dateKey, used: 0 }
+    if (!parsed || typeof parsed !== 'object' || parsed.date !== dateKey) return null
+    if (typeof parsed.used === 'number' && Number.isFinite(parsed.used) && parsed.used >= 0) {
+      return Math.min(MAX_DAILY_ROUNDS, Math.floor(parsed.used))
     }
-    const used =
-      typeof parsed.used === 'number' && Number.isFinite(parsed.used) && parsed.used >= 0
-        ? Math.min(MAX_DAILY_ROUNDS, Math.floor(parsed.used))
-        : 0
-    return { date: dateKey, used }
+    return null
   } catch {
-    return { date: dateKey, used: 0 }
+    return null
   }
+}
+
+export function loadDailyPlays(dateKey: string = todayDateKey()): DailyPlaysRecord {
+  let localUsed: number | null = null
+  try {
+    localUsed = parseRecord(localStorage.getItem(DAILY_PLAYS_KEY), dateKey)
+  } catch {
+    localUsed = null
+  }
+
+  let sessionUsed: number | null = null
+  try {
+    sessionUsed = parseRecord(sessionStorage.getItem(DAILY_PLAYS_KEY), dateKey)
+  } catch {
+    sessionUsed = null
+  }
+
+  const memUsed = memoryFallback && memoryFallback.date === dateKey ? memoryFallback.used : null
+  const used = Math.max(localUsed ?? 0, sessionUsed ?? 0, memUsed ?? 0)
+  return { date: dateKey, used }
 }
 
 export function getDailyLimitState(dateKey: string = todayDateKey()): DailyLimitState {
@@ -47,10 +65,28 @@ export function getDailyLimitState(dateKey: string = todayDateKey()): DailyLimit
 export function consumeDailyPlay(dateKey: string = todayDateKey()): DailyLimitState {
   const current = loadDailyPlays(dateKey)
   const nextUsed = Math.min(MAX_DAILY_ROUNDS, current.used + 1)
+  const payload = JSON.stringify({ date: dateKey, used: nextUsed })
+  let savedToLocal = false
   try {
-    localStorage.setItem(DAILY_PLAYS_KEY, JSON.stringify({ date: dateKey, used: nextUsed }))
+    localStorage.setItem(DAILY_PLAYS_KEY, payload)
+    savedToLocal = true
   } catch {
-    // Bỏ qua lỗi storage
+    // Fallback sang sessionStorage + bộ nhớ nếu localStorage bị chặn hoặc đầy quota
+  }
+  if (!savedToLocal) {
+    memoryFallback = { date: dateKey, used: nextUsed }
+    try {
+      sessionStorage.setItem(DAILY_PLAYS_KEY, payload)
+    } catch {
+      // Bỏ qua lỗi sessionStorage
+    }
+  } else {
+    memoryFallback = null
+    try {
+      sessionStorage.removeItem(DAILY_PLAYS_KEY)
+    } catch {
+      // Bỏ qua lỗi sessionStorage
+    }
   }
   const remaining = Math.max(0, MAX_DAILY_ROUNDS - nextUsed)
   return {
@@ -62,8 +98,14 @@ export function consumeDailyPlay(dateKey: string = todayDateKey()): DailyLimitSt
 }
 
 export function resetDailyPlays(): void {
+  memoryFallback = null
   try {
     localStorage.removeItem(DAILY_PLAYS_KEY)
+  } catch {
+    // Bỏ qua lỗi storage
+  }
+  try {
+    sessionStorage.removeItem(DAILY_PLAYS_KEY)
   } catch {
     // Bỏ qua lỗi storage
   }

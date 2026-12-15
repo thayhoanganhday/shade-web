@@ -41,12 +41,31 @@ describe('ProgressContext', () => {
     expect(h.result.current.progress).toMatchObject({ coins: 10, owned: ['scarf-red'], equipped: { scarf: 'scarf-red' } })
   })
 
-  it('reset xoá tiến trình', () => {
+  it('reset xoá tiến trình nhưng vẫn giữ giới hạn 3 lượt trong ngày', () => {
     const h = renderProvider()
     act(() => { h.result.current.startRound() })
     act(() => { h.result.current.finishRound(5) })
+    expect(h.result.current.dailyLimit.remaining).toBe(2)
     act(() => { h.result.current.reset() })
     expect(h.result.current.progress).toEqual(initialProgress())
     expect(JSON.parse(localStorage.getItem('shade:v1')!)).toEqual(initialProgress())
+    expect(h.result.current.dailyLimit.remaining).toBe(2)
+  })
+
+  it('chặn startRound ngay khi đã dùng hết 3 lượt trong ngày (kể cả khi bỏ dở lượt trước)', () => {
+    const h = renderProvider()
+    let r1: string[] = []
+    let r2: string[] = []
+    let r3: string[] = []
+    let r4: string[] = ['should-be-empty']
+    act(() => { r1 = h.result.current.startRound() })
+    act(() => { r2 = h.result.current.startRound() })
+    act(() => { r3 = h.result.current.startRound() })
+    act(() => { r4 = h.result.current.startRound() })
+    expect(r1).toHaveLength(10)
+    expect(r2).toHaveLength(10)
+    expect(r3).toHaveLength(10)
+    expect(r4).toEqual([])
+    expect(h.result.current.dailyLimit).toEqual({ used: 3, limit: 3, remaining: 0, canPlay: false })
   })
 })

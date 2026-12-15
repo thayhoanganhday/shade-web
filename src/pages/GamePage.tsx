@@ -470,10 +470,15 @@ function ResultScreen({
           </Link>
         </div>
 
-        <div className="mt-4 rounded-2xl bg-[#FFF1EA] px-4 py-2.5 flex items-center justify-center text-xs font-bold text-ink">
+        <div className="mt-4 rounded-2xl bg-[#FFF1EA] px-4 py-2.5 flex flex-wrap items-center justify-center gap-3 text-xs font-bold text-ink">
           <span className="inline-flex items-center gap-1">
             <FlameIcon className="w-4 h-4 text-[#FF8A1F]" />
             <span>Chuỗi xanh: 3 ngày liên tiếp</span>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span className="inline-flex items-center gap-1">
+            <ClockIcon className="w-4 h-4 text-leaf" />
+            <span>{`Lượt chơi hôm nay: ${dailyLimit.remaining}/${dailyLimit.limit}`}</span>
           </span>
         </div>
 
