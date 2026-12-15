@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ProgressProvider } from '../state/ProgressContext'
 import { Layout } from './Layout'
 
@@ -23,5 +23,26 @@ describe('Layout', () => {
     expect(
       screen.getByRole('link', { name: /Think Playgrounds — Cố vấn chuyên môn/i }),
     ).toHaveAttribute('href', 'https://sanchoi.org/')
+  })
+
+  it('cuộn tới phần tử #tu-do khi mở route /#tu-do', () => {
+    const scrollIntoViewMock = vi.fn()
+    render(
+      <MemoryRouter initialEntries={['/#tu-do']}>
+        <ProgressProvider>
+          <Layout>
+            <section
+              id="tu-do"
+              ref={(el) => {
+                if (el) el.scrollIntoView = scrollIntoViewMock
+              }}
+            >
+              Tủ đồ
+            </section>
+          </Layout>
+        </ProgressProvider>
+      </MemoryRouter>,
+    )
+    expect(scrollIntoViewMock).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
   })
 })

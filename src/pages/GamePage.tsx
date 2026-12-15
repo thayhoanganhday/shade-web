@@ -317,7 +317,7 @@ function StartScreen({ onStart }: { onStart: () => void }) {
       </div>
 
       <div className={`${card} p-4 md:p-8`}>
-        <div className="rounded-[28px] bg-leaf p-6 md:p-10 grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
+        <div className="rounded-[28px] bg-leaf p-6 md:p-10 grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-center">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#A0F399] px-3.5 py-1 text-xs font-extrabold tracking-wide text-[#005312]">
               <GamepadIcon className="w-4 h-4" />
@@ -339,7 +339,7 @@ function StartScreen({ onStart }: { onStart: () => void }) {
               </span>
             </div>
           </div>
-          <Shade leaves={1} equipped={{ fence: 'fence-wood' }} mood="happy" className="w-44 md:w-56 mx-auto drop-shadow-xl" />
+          <Shade leaves={1} equipped={{ fence: 'fence-wood' }} mood="happy" className="w-56 sm:w-64 md:w-72 lg:w-80 mx-auto drop-shadow-xl" />
         </div>
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 px-1">
           <div className="flex items-center gap-2.5 text-ink font-semibold">
@@ -399,12 +399,15 @@ function ResultScreen({
         <h1 className="mt-4 text-3xl md:text-4xl font-extrabold text-bark">{`Bạn trả lời đúng ${correct}/${ROUND_SIZE} câu`}</h1>
         <p className="mt-2 text-ink">SHADE vừa mọc thêm một chiếc lá mới để che bóng cho góc phố!</p>
 
-        <div className="mt-6 rounded-[28px] bg-gradient-to-b from-[#FFF4E6] to-white py-4">
-          <Shade leaves={leaves} equipped={equipped} mood="happy" className="w-48 md:w-56 mx-auto" />
+        <div className="mt-6 rounded-[28px] bg-gradient-to-b from-[#FFF4E6] to-white py-2 md:py-3">
+          <Shade leaves={leaves} equipped={equipped} mood="happy" className="w-60 sm:w-64 md:w-72 mx-auto" />
         </div>
 
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 text-left">
-          <div className="rounded-3xl bg-leaf-soft p-4 shadow-[0_4px_0_#A5D6A7] flex items-center gap-3.5">
+          <Link
+            to="/"
+            className="group rounded-3xl bg-leaf-soft p-4 shadow-[0_4px_0_#A5D6A7] flex items-center gap-3.5 transition hover:-translate-y-0.5 hover:brightness-[0.98] active:translate-y-[2px] active:shadow-[0_2px_0_#A5D6A7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
+          >
             <span
               aria-hidden="true"
               className="w-12 h-12 rounded-2xl bg-[#A0F399] text-leaf flex items-center justify-center shrink-0 shadow-[0_3px_0_#217128]"
@@ -415,8 +418,12 @@ function ResultScreen({
               <p className="text-2xl md:text-3xl font-extrabold text-leaf">{`+${reward.leaves} lá`}</p>
               <p className="text-xs sm:text-sm text-ink">Lá xanh cho SHADE</p>
             </div>
-          </div>
-          <div className="rounded-3xl bg-[#FFF3C4] p-4 shadow-[0_4px_0_#F2CF6B] flex items-center gap-3.5">
+            <ArrowRightIcon className="w-4 h-4 ml-auto shrink-0 text-leaf opacity-75 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+          <Link
+            to="/#tu-do"
+            className="group rounded-3xl bg-[#FFF3C4] p-4 shadow-[0_4px_0_#F2CF6B] flex items-center gap-3.5 transition hover:-translate-y-0.5 hover:brightness-[0.98] active:translate-y-[2px] active:shadow-[0_2px_0_#F2CF6B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-leaf"
+          >
             <span
               aria-hidden="true"
               className="w-12 h-12 rounded-2xl bg-[#FFE087] text-[#944A00] flex items-center justify-center shrink-0 shadow-[0_3px_0_#CBA51F]"
@@ -427,7 +434,8 @@ function ResultScreen({
               <p className="text-2xl md:text-3xl font-extrabold text-[#B7791F]">{`+${reward.coins} xu`}</p>
               <p className="text-xs sm:text-sm text-ink">Dùng mua đồ trang trí</p>
             </div>
-          </div>
+            <ArrowRightIcon className="w-4 h-4 ml-auto shrink-0 text-[#944A00] opacity-75 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
 
         <div className="mt-4 rounded-2xl bg-[#FFF1EA] px-4 py-2.5 flex items-center justify-center text-xs font-bold text-ink">

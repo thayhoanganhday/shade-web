@@ -19,9 +19,22 @@ const SOCIAL_LINKS = {
 }
 
 export function Layout({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
 
   useEffect(() => {
+    if (hash) {
+      const id = decodeURIComponent(hash.slice(1))
+      const target = document.getElementById(id)
+      if (target && typeof target.scrollIntoView === 'function') {
+        try {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        } catch {
+          // jsdom không hỗ trợ
+        }
+        return
+      }
+    }
+
     if (typeof window.scrollTo === 'function') {
       try {
         window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
@@ -29,7 +42,7 @@ export function Layout({ children }: { children: ReactNode }) {
         // jsdom không hỗ trợ
       }
     }
-  }, [pathname])
+  }, [pathname, hash])
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-sky-from via-[#FFD27C] to-sky-to font-sans text-ink relative flex flex-col overflow-x-hidden selection:bg-leaf selection:text-white">
@@ -43,7 +56,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
       <header className="relative z-40 w-full max-w-[1080px] mx-auto px-4 md:px-10 pt-3 md:pt-4">
         <div className="h-16 md:h-20 px-4 md:px-6 flex items-center justify-between rounded-3xl bg-white/85 lg:backdrop-blur-md shadow-[0_12px_32px_-4px_rgba(74,52,38,0.08)]">
-          <Link to="/" className="flex items-center group shrink-0">
+          <Link to="/" className="flex items-center group shrink-0 -translate-y-1 sm:-translate-y-1.5 md:-translate-y-2">
             <img
               src={logoImg}
               alt="Keep The SHADE"

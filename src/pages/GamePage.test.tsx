@@ -83,6 +83,8 @@ describe('GamePage', () => {
     expect(screen.getByText('Bạn trả lời đúng 10/10 câu')).toBeInTheDocument()
     expect(screen.getByText('+1 lá')).toBeInTheDocument()
     expect(screen.getByText('+50 xu')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /\+1 lá/i })).toHaveAttribute('href', '/')
+    expect(screen.getByRole('link', { name: /\+50 xu/i })).toHaveAttribute('href', '/#tu-do')
     expect(stored()).toMatchObject({ leaves: 1, coins: 50 })
   })
 
