@@ -13,9 +13,9 @@ export const SHOP_ITEMS: ShopItem[] = [
   { id: 'flower-phuong', slot: 'flower', name: 'Hoa phượng', price: 75, description: 'Đỏ rực góc phố mùa hè sân trường.' },
   { id: 'flower-banglang', slot: 'flower', name: 'Hoa bằng lăng', price: 85, description: 'Sắc tím mộng mơ mỗi độ đầu hạ Hà Nội.' },
 
-  { id: 'bg-polka', slot: 'background', name: 'Chấm bi', price: 60, description: 'Nền pastel chấm bi tươi vui, nổi bật bé mầm.' },
-  { id: 'bg-tet', slot: 'background', name: 'Tết', price: 100, description: 'Đèn lồng đỏ, cánh hoa đào và không khí xuân rộn ràng.' },
-  { id: 'bg-christmas', slot: 'background', name: 'Giáng Sinh', price: 100, description: 'Đêm tuyết rơi nhẹ, dây sao vàng và không khí Noel ấm áp.' },
+  { id: 'bg-polka', slot: 'background', name: 'Chấm bi', price: 60, description: 'Nền vàng ấm chấm bi trắng tươi vui phủ toàn bộ trang web.' },
+  { id: 'bg-tet', slot: 'background', name: 'Tết', price: 100, description: 'Nền toàn trang rộn ràng sắc xuân với đèn lồng, hoa đào mai và pháo hoa.' },
+  { id: 'bg-christmas', slot: 'background', name: 'Giáng Sinh', price: 100, description: 'Nền toàn trang mùa đông xanh dịu với dây đèn ấm áp và tuyết rơi nhẹ.' },
 ]
 
 export const SLOT_LABELS: Record<Slot, string> = {

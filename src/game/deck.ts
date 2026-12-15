@@ -36,6 +36,14 @@ export function drawRound(
     roundIds.push(...refill.slice(0, needed))
     rest = refill.slice(needed)
   }
+  // Nếu vừa hết vòng (rest rỗng), chuẩn bị sẵn vòng mới sao cho lượt kế tiếp không lặp lại câu vừa rút.
+  if (rest.length === 0 && allIds.length > size) {
+    const avoid = new Set(roundIds)
+    const safePool = shuffle(allIds.filter((id) => !avoid.has(id)), rng)
+    const nextFirstRound = safePool.slice(0, size)
+    const remainingPool = shuffle([...safePool.slice(size), ...roundIds], rng)
+    rest = [...nextFirstRound, ...remainingPool]
+  }
   return { roundIds, deck: rest }
 }
 

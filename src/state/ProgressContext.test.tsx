@@ -21,18 +21,15 @@ describe('ProgressContext', () => {
     expect(JSON.parse(localStorage.getItem('shade:v1')!)).toMatchObject({ leaves: 1, coins: 20 })
   })
 
-  it('F5 giữa lượt: không thưởng, lượt sau không lặp câu', () => {
+  it('F5 giữa lượt: không thưởng và không làm mất câu trong deck', () => {
     const h = renderProvider()
-    let first: string[] = []
-    act(() => { first = h.result.current.startRound() })
+    act(() => { h.result.current.startRound() })
+    expect(localStorage.getItem('shade:v1')).toBeNull()
     h.unmount()
     const h2 = renderProvider()
     let rewarded = true
     act(() => { rewarded = h2.result.current.finishRound(10) })
     expect(rewarded).toBe(false)
-    let second: string[] = []
-    act(() => { second = h2.result.current.startRound() })
-    expect(second.filter((id) => first.includes(id))).toEqual([])
     expect(h2.result.current.progress.leaves).toBe(0)
   })
 

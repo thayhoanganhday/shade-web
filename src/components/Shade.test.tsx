@@ -29,10 +29,13 @@ describe('Shade', () => {
     render(<Shade leaves={1} equipped={{}} mood="happy" />)
     expect(screen.getByRole('img', { name: 'SHADE có 1 lá' })).toHaveAttribute('data-mood', 'happy')
   })
-  it('vẽ lớp đồ đang trang bị', () => {
-    const { container } = render(<Shade leaves={1} equipped={{ scarf: 'scarf-red', background: 'bg-polka' }} />)
+  it('vẽ lớp đồ đang trang bị (scarf, fence) và không vẽ background trong SVG của Shade', () => {
+    const { container } = render(
+      <Shade leaves={1} equipped={{ scarf: 'scarf-red', fence: 'fence-wood', background: 'bg-polka' }} />,
+    )
     expect(container.querySelector('[data-item="scarf-red"]')).not.toBeNull()
-    expect(container.querySelector('[data-item="bg-polka"]')).not.toBeNull()
+    expect(container.querySelector('[data-item="fence-wood"]')).not.toBeNull()
+    expect(container.querySelector('[data-item="bg-polka"]')).toBeNull()
   })
   it('Counters hiện lá và xu riêng', () => {
     render(<Counters leaves={3} coins={120} />)

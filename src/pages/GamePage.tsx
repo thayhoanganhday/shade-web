@@ -81,7 +81,7 @@ const secondaryBtn =
   'inline-flex items-center justify-center gap-2 min-h-[52px] px-7 rounded-full bg-white text-bark text-lg font-bold shadow-[0_5px_0_rgba(74,52,38,0.15)] hover:bg-[#FFF4E6] active:translate-y-[3px] transition'
 
 export function GamePage() {
-  const { progress, startRound, finishRound } = useProgress()
+  const { progress, dailyLimit, startRound, finishRound } = useProgress()
   const [phase, setPhase] = useState<Phase>({ kind: 'start' })
   const feedbackRef = useRef<HTMLDivElement>(null)
   const answeredKey = phase.kind === 'question' && phase.selected !== null ? `${phase.index}` : null
@@ -106,6 +106,7 @@ export function GamePage() {
   function begin() {
     const ids = startRound()
     const questions = ids.map((id) => getQuestion(id)).filter((q): q is Question => Boolean(q))
+    if (questions.length === 0) return
     setPhase({
       kind: 'question',
       round: { questions, orders: questions.map(() => shuffle([0, 1, 2, 3])) },
@@ -115,10 +116,18 @@ export function GamePage() {
     })
   }
 
-  if (phase.kind === 'start') return <StartScreen onStart={begin} />
+  if (phase.kind === 'start') return <StartScreen onStart={begin} dailyLimit={dailyLimit} />
 
   if (phase.kind === 'result') {
-    return <ResultScreen correct={phase.correct} leaves={progress.leaves} equipped={progress.equipped} onAgain={begin} />
+    return (
+      <ResultScreen
+        correct={phase.correct}
+        leaves={progress.leaves}
+        equipped={progress.equipped}
+        onAgain={begin}
+        dailyLimit={dailyLimit}
+      />
+    )
   }
 
   const { round, index, selected } = phase
@@ -301,7 +310,13 @@ export function GamePage() {
   )
 }
 
-function StartScreen({ onStart }: { onStart: () => void }) {
+function StartScreen({
+  onStart,
+  dailyLimit,
+}: {
+  onStart: () => void
+  dailyLimit: { remaining: number; limit: number; canPlay: boolean }
+}) {
   const [fact] = useState(() => pickRandomFact())
   return (
     <div className="space-y-4">
@@ -312,7 +327,7 @@ function StartScreen({ onStart }: { onStart: () => void }) {
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-bold text-ink shadow-sm">
           <ClockIcon className="w-4 h-4 text-leaf" />
-          <span>Lượt chơi tự do hôm nay: 2/3</span>
+          <span>{`Lượt chơi hôm nay: ${dailyLimit.remaining}/${dailyLimit.limit}`}</span>
         </span>
       </div>
 
@@ -346,11 +361,26 @@ function StartScreen({ onStart }: { onStart: () => void }) {
             <ClockIcon className="w-5 h-5 text-leaf shrink-0" />
             <span>{`${ROUND_SIZE} câu trắc nghiệm · Thời gian dự kiến ~3–4 phút`}</span>
           </div>
-          <button type="button" onClick={onStart} className={primaryBtn}>
-            <span>Bắt đầu</span>
-            <ArrowRightIcon className="w-5 h-5" />
+          <button
+            type="button"
+            onClick={onStart}
+            disabled={!dailyLimit.canPlay}
+            className={`${primaryBtn} disabled:opacity-55 disabled:cursor-not-allowed disabled:hover:brightness-100 disabled:active:translate-y-0`}
+          >
+            <span>{dailyLimit.canPlay ? 'Bắt đầu' : 'Đã hết lượt hôm nay'}</span>
+            {dailyLimit.canPlay && <ArrowRightIcon className="w-5 h-5" />}
           </button>
         </div>
+        {!dailyLimit.canPlay && (
+          <div className="mt-4 rounded-2xl bg-[#FFF4E6] border border-[#FF8A1F]/25 px-4 py-3 text-sm text-bark flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <span>
+              Hôm nay bạn đã hoàn thành đủ 3 lượt đố vui rồi. Hãy quay lại vào ngày mai để tiếp tục tích lá và xu nhé!
+            </span>
+            <Link to="/" className="font-bold text-leaf hover:underline shrink-0">
+              Về trang chủ trang trí SHADE →
+            </Link>
+          </div>
+        )}
       </div>
 
       <FunFactBox fact={fact} />
@@ -380,11 +410,13 @@ function ResultScreen({
   leaves,
   equipped,
   onAgain,
+  dailyLimit,
 }: {
   correct: number
   leaves: number
   equipped: Parameters<typeof Shade>[0]['equipped']
   onAgain: () => void
+  dailyLimit: { remaining: number; limit: number; canPlay: boolean }
 }) {
   const [fact] = useState(() => pickRandomFact())
   const reward = roundReward(correct)
@@ -450,9 +482,14 @@ function ResultScreen({
             <LeafIcon className="w-5 h-5" />
             <span>Xem SHADE</span>
           </Link>
-          <button type="button" onClick={onAgain} className={secondaryBtn}>
+          <button
+            type="button"
+            onClick={onAgain}
+            disabled={!dailyLimit.canPlay}
+            className={`${secondaryBtn} disabled:opacity-55 disabled:cursor-not-allowed disabled:hover:bg-white disabled:active:translate-y-0`}
+          >
             <ResetIcon className="w-5 h-5" />
-            <span>Chơi lượt mới</span>
+            <span>{dailyLimit.canPlay ? 'Chơi lượt mới' : 'Đã hết 3 lượt hôm nay'}</span>
           </button>
         </div>
       </div>

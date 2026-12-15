@@ -11,6 +11,8 @@ import {
   TikTokIcon,
 } from './icons'
 import { NavBar } from './NavBar'
+import { getPageBackgroundClass, PageBackground } from './PageBackground'
+import { useProgress } from '../state/ProgressContext'
 
 const SOCIAL_LINKS = {
   facebook: '#',
@@ -20,6 +22,8 @@ const SOCIAL_LINKS = {
 
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname, hash } = useLocation()
+  const { progress } = useProgress()
+  const bgId = progress.equipped.background
 
   useEffect(() => {
     if (hash) {
@@ -45,14 +49,11 @@ export function Layout({ children }: { children: ReactNode }) {
   }, [pathname, hash])
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sky-from via-[#FFD27C] to-sky-to font-sans text-ink relative flex flex-col overflow-x-hidden selection:bg-leaf selection:text-white">
-      <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-45">
-        <div className="absolute -top-8 left-8 w-64 h-24 bg-white rounded-full blur-xl" />
-        <div className="absolute top-28 -left-10 w-96 h-36 bg-white rounded-full blur-2xl" />
-        <div className="absolute top-14 right-16 w-80 h-32 bg-white rounded-full blur-xl" />
-        <div className="absolute top-64 right-1/4 w-72 h-28 bg-white rounded-full blur-xl" />
-        <div className="absolute bottom-32 left-1/3 w-96 h-40 bg-white rounded-full blur-2xl" />
-      </div>
+    <div
+      data-page-bg={bgId ?? 'default'}
+      className={`min-h-screen ${getPageBackgroundClass(bgId)} font-sans text-ink relative flex flex-col overflow-x-hidden selection:bg-leaf selection:text-white`}
+    >
+      <PageBackground />
 
       <header className="relative z-40 w-full max-w-[1080px] mx-auto px-4 md:px-10 pt-3 md:pt-4">
         <div className="h-16 md:h-20 px-4 md:px-6 flex items-center justify-between rounded-3xl bg-white/85 lg:backdrop-blur-md shadow-[0_12px_32px_-4px_rgba(74,52,38,0.08)]">

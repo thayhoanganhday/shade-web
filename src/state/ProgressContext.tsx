@@ -3,12 +3,19 @@ import { QUESTION_IDS_BY_DIFFICULTY } from '../content/questions'
 import { getShopItem } from '../content/shopItems'
 import type { Progress } from '../types'
 import { recordCommunityContribution } from './communityStats'
+import {
+  consumeDailyPlay,
+  getDailyLimitState,
+  resetDailyPlays,
+  type DailyLimitState,
+} from './dailyLimit'
 import * as logic from './progress'
 import type { BuyResult } from './progress'
 import { initialProgress, loadProgress, saveProgress } from './storage'
 
 type ProgressApi = {
   progress: Progress
+  dailyLimit: DailyLimitState
   startRound(): string[]
   finishRound(correct: number): boolean
   addLeaves(count: number): void
@@ -22,9 +29,12 @@ const ProgressContext = createContext<ProgressApi | null>(null)
 export function ProgressProvider({ children }: { children: ReactNode }) {
   // Giữ bản mới nhất trong ref để các hàm gọi liên tiếp (vd. bấm hai lần) không đọc state cũ.
   const [progress, setProgress] = useState<Progress>(loadProgress)
+  const [dailyLimit, setDailyLimit] = useState<DailyLimitState>(() => getDailyLimitState())
   const current = useRef<Progress>(progress)
-  // Lượt đang mở chỉ nằm trong bộ nhớ: F5 là huỷ lượt.
+  const dailyLimitRef = useRef<DailyLimitState>(dailyLimit)
+  // Lượt đang mở chỉ nằm trong bộ nhớ: F5 là huỷ lượt, không làm mất câu trong deck.
   const activeRound = useRef<string[] | null>(null)
+  const pendingDeck = useRef<string[] | null>(null)
 
   const commit = useCallback((next: Progress) => {
     current.current = next
@@ -33,21 +43,31 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const startRound = useCallback(() => {
+    const latestLimit = getDailyLimitState()
+    dailyLimitRef.current = latestLimit
+    setDailyLimit(latestLimit)
+    if (!latestLimit.canPlay) return []
     const { progress: next, roundIds } = logic.startRound(current.current, QUESTION_IDS_BY_DIFFICULTY)
     activeRound.current = roundIds
-    commit(next)
+    pendingDeck.current = next.deck
     return roundIds
-  }, [commit])
+  }, [])
 
   const finishRound = useCallback(
     (correct: number) => {
       if (!activeRound.current) return false
       activeRound.current = null
-      const prevLeaves = current.current.leaves
-      const next = logic.applyRoundResult(current.current, correct)
+      const deckToCommit = pendingDeck.current
+      pendingDeck.current = null
+      const base = deckToCommit ? { ...current.current, deck: deckToCommit } : current.current
+      const prevLeaves = base.leaves
+      const next = logic.applyRoundResult(base, correct)
       const delta = next.leaves - prevLeaves
       if (delta > 0) recordCommunityContribution(delta)
       commit(next)
+      const nextLimit = consumeDailyPlay()
+      dailyLimitRef.current = nextLimit
+      setDailyLimit(nextLimit)
       return true
     },
     [commit],
@@ -82,12 +102,17 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => {
     activeRound.current = null
+    pendingDeck.current = null
+    resetDailyPlays()
+    const freshLimit = getDailyLimitState()
+    dailyLimitRef.current = freshLimit
+    setDailyLimit(freshLimit)
     commit(initialProgress())
   }, [commit])
 
   const value = useMemo(
-    () => ({ progress, startRound, finishRound, addLeaves, buy, toggleEquip, reset }),
-    [progress, startRound, finishRound, addLeaves, buy, toggleEquip, reset],
+    () => ({ progress, dailyLimit, startRound, finishRound, addLeaves, buy, toggleEquip, reset }),
+    [progress, dailyLimit, startRound, finishRound, addLeaves, buy, toggleEquip, reset],
   )
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>
 }

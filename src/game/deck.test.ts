@@ -82,4 +82,35 @@ describe('deck', () => {
     expect(res.roundIds[3]).toBe('M07')
     expect(res.roundIds[8]).toBe('H03')
   })
+
+  it('qua 6 lượt liên tiếp (60 câu), toàn bộ 18 Dễ, 20 Vừa, 12 Khó xuất hiện đầy đủ và chênh lệch <= 1', () => {
+    let deck: string[] = []
+    const counts = new Map<string, number>()
+    for (const id of [...BY_DIFF.easy, ...BY_DIFF.medium, ...BY_DIFF.hard]) {
+      counts.set(id, 0)
+    }
+
+    let prevMedium: string[] = []
+    for (let r = 0; r < 6; r++) {
+      const res = drawBalancedRound(deck, BY_DIFF, ROUND_COMPOSITION)
+      const curMedium = res.roundIds.slice(3, 8)
+      // Khi nhóm Vừa sang vòng mới ở lượt 5 (r === 4), không lặp lại câu của lượt 4
+      if (r === 4) {
+        expect(curMedium.every((id) => !prevMedium.includes(id))).toBe(true)
+      }
+      prevMedium = curMedium
+      for (const id of res.roundIds) {
+        counts.set(id, (counts.get(id) ?? 0) + 1)
+      }
+      deck = res.deck
+    }
+
+    for (const group of [BY_DIFF.easy, BY_DIFF.medium, BY_DIFF.hard]) {
+      const groupCounts = group.map((id) => counts.get(id) ?? 0)
+      const min = Math.min(...groupCounts)
+      const max = Math.max(...groupCounts)
+      expect(min).toBeGreaterThanOrEqual(1)
+      expect(max - min).toBeLessThanOrEqual(1)
+    }
+  })
 })

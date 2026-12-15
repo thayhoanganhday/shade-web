@@ -165,4 +165,30 @@ describe('GamePage', () => {
       expect(picked).not.toBe(excluded)
     }
   })
+
+  it('hiển thị Lượt chơi hôm nay: 3/3 và khóa nút sau khi hoàn thành 3 lượt', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderGame()
+
+    expect(screen.getByText('Lượt chơi hôm nay: 3/3')).toBeInTheDocument()
+
+    // Lượt 1
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+    await playRound(user)
+    await user.click(screen.getByRole('button', { name: 'Chơi lượt mới' }))
+
+    // Lượt 2
+    await playRound(user)
+    await user.click(screen.getByRole('button', { name: 'Chơi lượt mới' }))
+
+    // Lượt 3
+    await playRound(user)
+    const lockedAgainBtn = screen.getByRole('button', { name: 'Đã hết 3 lượt hôm nay' })
+    expect(lockedAgainBtn).toBeDisabled()
+
+    unmount()
+    renderGame()
+    expect(screen.getByText('Lượt chơi hôm nay: 0/3')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Đã hết lượt hôm nay' })).toBeDisabled()
+  })
 })

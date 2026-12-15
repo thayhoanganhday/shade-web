@@ -21,12 +21,12 @@ describe('content', () => {
       const q = QUESTIONS.find((x) => x.id === id)!
       return q.options[q.correctIndex]
     }
-    expect(ans('E01')).toBe('Cuối xuân – mùa hè')
-    expect(ans('E10')).toBe('Tạo bóng mát và làm dịu không khí khi nghỉ chân')
-    expect(ans('M01')).toBe('Đang nắng gắt rồi gặp mưa lạnh hoặc tưới nước lạnh đột ngột')
-    expect(ans('M15')).toBe('Môi trường đô thị nhiều biến động và áp lực')
-    expect(ans('H01')).toBe('Hệ thống quang hóa II (Photosystem II) trong lục lạp')
-    expect(ans('H12')).toBe('Giảm trao đổi khí nên làm giảm hấp thụ khí ô nhiễm')
+    expect(ans('E01')).toBe('Cuối xuân – đầu hè')
+    expect(ans('E10')).toBe('Tạo bóng mát, dịu không khí')
+    expect(ans('M01')).toBe('Nắng gắt rồi gặp mưa hoặc tưới lạnh đột ngột')
+    expect(ans('M15')).toBe('Đô thị nhiều biến động và áp lực môi trường')
+    expect(ans('H01')).toBe('Hệ thống quang hóa II (PSII) trong lục lạp')
+    expect(ans('H12')).toBe('Giảm trao đổi khí nên giảm hút khí ô nhiễm')
   })
 
   it('12 món, giá đúng', () => {
