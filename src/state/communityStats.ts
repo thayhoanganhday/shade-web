@@ -85,10 +85,8 @@ export function computeCommunityStats(
       : 0
   const localLeaves = Math.max(safeProgressLeaves, meta.totalEarnedLeaves)
   const localJoined = meta.hasJoined || safeProgressLeaves > 0 ? 1 : 0
-  const extraLeaves = remoteTotals ? Math.max(remoteTotals.extraLeaves, localLeaves) : localLeaves
-  const extraCompanions = remoteTotals
-    ? Math.max(remoteTotals.extraCompanions, localJoined)
-    : localJoined
+  const extraLeaves = remoteTotals ? remoteTotals.extraLeaves : localLeaves
+  const extraCompanions = remoteTotals ? remoteTotals.extraCompanions : localJoined
   const totalLeaves = COMMUNITY_BASELINES.leaves + extraLeaves
   const totalCompanions = COMMUNITY_BASELINES.companions + extraCompanions
   const spotsVerifiedExtra = Math.max(

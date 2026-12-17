@@ -3,6 +3,7 @@ import { QUESTION_IDS_BY_DIFFICULTY } from '../content/questions'
 import { getShopItem } from '../content/shopItems'
 import {
   fetchRemoteCommunityTotals,
+  hasSyncedCompanion,
   incrementRemoteCommunityStats,
   loadCachedRemoteTotals,
   type RemoteCommunityTotals,
@@ -80,12 +81,20 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       syncDailyLimit()
       refreshCommunityStats()
     }
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncDailyLimit()
+        refreshCommunityStats()
+      }
+    }
     window.addEventListener('storage', onStorage)
     window.addEventListener('focus', onFocus)
+    document.addEventListener('visibilitychange', onVisibility)
     return () => {
       mountedRef.current = false
       window.removeEventListener('storage', onStorage)
       window.removeEventListener('focus', onFocus)
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [syncDailyLimit, refreshCommunityStats])
 
@@ -112,9 +121,19 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       const next = logic.applyRoundResult(base, correct)
       const delta = next.leaves - prevLeaves
       if (delta > 0) {
-        const recorded = recordCommunityContribution(delta)
+        recordCommunityContribution(delta)
         if (!isJsdom()) {
-          void incrementRemoteCommunityStats(delta, recorded.isNewCompanion).then((totals) => {
+          const isNewCompanion = !hasSyncedCompanion()
+          setRemoteStats((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  extraLeaves: prev.extraLeaves + delta,
+                  extraCompanions: prev.extraCompanions + (isNewCompanion ? 1 : 0),
+                }
+              : prev,
+          )
+          void incrementRemoteCommunityStats(delta, isNewCompanion).then((totals) => {
             if (mountedRef.current && totals) setRemoteStats(totals)
           })
         }
@@ -129,9 +148,19 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const addLeaves = useCallback(
     (count: number) => {
       if (count > 0) {
-        const recorded = recordCommunityContribution(count)
+        recordCommunityContribution(count)
         if (!isJsdom()) {
-          void incrementRemoteCommunityStats(count, recorded.isNewCompanion).then((totals) => {
+          const isNewCompanion = !hasSyncedCompanion()
+          setRemoteStats((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  extraLeaves: prev.extraLeaves + count,
+                  extraCompanions: prev.extraCompanions + (isNewCompanion ? 1 : 0),
+                }
+              : prev,
+          )
+          void incrementRemoteCommunityStats(count, isNewCompanion).then((totals) => {
             if (mountedRef.current && totals) setRemoteStats(totals)
           })
         }

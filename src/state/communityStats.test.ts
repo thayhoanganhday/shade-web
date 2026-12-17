@@ -49,15 +49,16 @@ describe('communityStats', () => {
     expect(loadCommunityMeta()).toEqual({ totalEarnedLeaves: 0, hasJoined: false })
   })
 
-  it('hiển thị đúng tổng số liệu đồng bộ từ thiết bị khác qua Supabase', () => {
-    const stats = computeCommunityStats(0, SHADE_SPOTS, undefined, {
-      extraLeaves: 15,
-      extraCompanions: 6,
-      extraVerifiedSpots: 2,
+  it('hiển thị đúng tổng số liệu đồng bộ từ Supabase làm nguồn duy nhất (không bị lệch bởi dữ liệu cục bộ cũ)', () => {
+    recordCommunityContribution(10)
+    const stats = computeCommunityStats(9, SHADE_SPOTS, undefined, {
+      extraLeaves: 2,
+      extraCompanions: 1,
+      extraVerifiedSpots: 0,
     })
-    expect(stats.totalLeaves).toBe(443)
-    expect(stats.totalCompanions).toBe(126)
-    expect(stats.verifiedSpots).toBe(6)
-    expect(stats.percentDisplay).toBe(44.3)
+    expect(stats.totalLeaves).toBe(430)
+    expect(stats.totalCompanions).toBe(121)
+    expect(stats.verifiedSpots).toBe(4)
+    expect(stats.percentDisplay).toBe(43)
   })
 })

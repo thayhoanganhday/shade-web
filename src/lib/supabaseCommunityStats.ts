@@ -1,6 +1,23 @@
 export const SUPABASE_URL = 'https://rjcdmmcujtxtvezzpcwv.supabase.co'
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_B6nbXvewcdNYPT3r9PaNcg_-_Rp3Q2x'
 export const COMMUNITY_REMOTE_CACHE_KEY = 'shade:community-remote:v1'
+export const SUPABASE_JOINED_KEY = 'shade:supabase-joined:v1'
+
+export function hasSyncedCompanion(): boolean {
+  try {
+    return localStorage.getItem(SUPABASE_JOINED_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+export function markSyncedCompanion(): void {
+  try {
+    localStorage.setItem(SUPABASE_JOINED_KEY, 'true')
+  } catch {
+    // Bỏ qua lỗi storage
+  }
+}
 
 export type RemoteCommunityTotals = {
   extraLeaves: number
@@ -111,6 +128,7 @@ export async function incrementRemoteCommunityStats(
       if (parsed) {
         latest = parsed
         saveCachedRemoteTotals(parsed)
+        if (markCompanion) markSyncedCompanion()
       }
       remaining -= chunk
       markCompanion = false
