@@ -1,6 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { QUESTION_IDS_BY_DIFFICULTY } from '../content/questions'
 import { getShopItem } from '../content/shopItems'
+import {
+  fetchRemoteCommunityTotals,
+  incrementRemoteCommunityStats,
+  loadCachedRemoteTotals,
+  type RemoteCommunityTotals,
+} from '../lib/supabaseCommunityStats'
 import type { Progress } from '../types'
 import { recordCommunityContribution } from './communityStats'
 import {
@@ -16,6 +22,8 @@ import { initialProgress, loadProgress, saveProgress } from './storage'
 type ProgressApi = {
   progress: Progress
   dailyLimit: DailyLimitState
+  remoteStats: RemoteCommunityTotals | null
+  refreshCommunityStats(): void
   startRound(): string[]
   finishRound(correct: number): boolean
   addLeaves(count: number): void
@@ -24,14 +32,20 @@ type ProgressApi = {
   reset(): void
 }
 
+const isJsdom = () => typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent)
+
 const ProgressContext = createContext<ProgressApi | null>(null)
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
   // Giữ bản mới nhất trong ref để các hàm gọi liên tiếp (vd. bấm hai lần) không đọc state cũ.
   const [progress, setProgress] = useState<Progress>(loadProgress)
   const [dailyLimit, setDailyLimit] = useState<DailyLimitState>(() => getDailyLimitState())
+  const [remoteStats, setRemoteStats] = useState<RemoteCommunityTotals | null>(() =>
+    loadCachedRemoteTotals(),
+  )
   const current = useRef<Progress>(progress)
   const dailyLimitRef = useRef<DailyLimitState>(dailyLimit)
+  const mountedRef = useRef(true)
   // Lượt đang mở chỉ nằm trong bộ nhớ: F5 là huỷ lượt, không làm mất câu trong deck.
   const activeRound = useRef<string[] | null>(null)
   const pendingDeck = useRef<string[] | null>(null)
@@ -49,18 +63,31 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     return latest
   }, [])
 
+  const refreshCommunityStats = useCallback(() => {
+    if (isJsdom()) return
+    void fetchRemoteCommunityTotals().then((totals) => {
+      if (mountedRef.current && totals) setRemoteStats(totals)
+    })
+  }, [])
+
   useEffect(() => {
+    mountedRef.current = true
+    refreshCommunityStats()
     const onStorage = (e: StorageEvent) => {
       if (!e.key || e.key === DAILY_PLAYS_KEY) syncDailyLimit()
     }
-    const onFocus = () => syncDailyLimit()
+    const onFocus = () => {
+      syncDailyLimit()
+      refreshCommunityStats()
+    }
     window.addEventListener('storage', onStorage)
     window.addEventListener('focus', onFocus)
     return () => {
+      mountedRef.current = false
       window.removeEventListener('storage', onStorage)
       window.removeEventListener('focus', onFocus)
     }
-  }, [syncDailyLimit])
+  }, [syncDailyLimit, refreshCommunityStats])
 
   const startRound = useCallback(() => {
     const latestLimit = syncDailyLimit()
@@ -84,7 +111,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       const prevLeaves = base.leaves
       const next = logic.applyRoundResult(base, correct)
       const delta = next.leaves - prevLeaves
-      if (delta > 0) recordCommunityContribution(delta)
+      if (delta > 0) {
+        const recorded = recordCommunityContribution(delta)
+        if (!isJsdom()) {
+          void incrementRemoteCommunityStats(delta, recorded.isNewCompanion).then((totals) => {
+            if (mountedRef.current && totals) setRemoteStats(totals)
+          })
+        }
+      }
       commit(next)
       syncDailyLimit()
       return true
@@ -94,7 +128,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
   const addLeaves = useCallback(
     (count: number) => {
-      if (count > 0) recordCommunityContribution(count)
+      if (count > 0) {
+        const recorded = recordCommunityContribution(count)
+        if (!isJsdom()) {
+          void incrementRemoteCommunityStats(count, recorded.isNewCompanion).then((totals) => {
+            if (mountedRef.current && totals) setRemoteStats(totals)
+          })
+        }
+      }
       commit(logic.addLeaves(current.current, count))
     },
     [commit],
@@ -126,8 +167,30 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, [commit])
 
   const value = useMemo(
-    () => ({ progress, dailyLimit, startRound, finishRound, addLeaves, buy, toggleEquip, reset }),
-    [progress, dailyLimit, startRound, finishRound, addLeaves, buy, toggleEquip, reset],
+    () => ({
+      progress,
+      dailyLimit,
+      remoteStats,
+      refreshCommunityStats,
+      startRound,
+      finishRound,
+      addLeaves,
+      buy,
+      toggleEquip,
+      reset,
+    }),
+    [
+      progress,
+      dailyLimit,
+      remoteStats,
+      refreshCommunityStats,
+      startRound,
+      finishRound,
+      addLeaves,
+      buy,
+      toggleEquip,
+      reset,
+    ],
   )
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>
 }

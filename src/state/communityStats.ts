@@ -1,4 +1,5 @@
 import type { ShadeSpot } from '../content/shadeSpots'
+import type { RemoteCommunityTotals } from '../lib/supabaseCommunityStats'
 
 export const COMMUNITY_BASELINES = {
   leaves: 428,
@@ -54,33 +55,49 @@ export function saveCommunityMeta(meta: CommunityMeta): void {
   }
 }
 
-export function recordCommunityContribution(leavesAdded: number): CommunityMeta {
+export type ContributionRecordResult = CommunityMeta & {
+  isNewCompanion: boolean
+}
+
+export function recordCommunityContribution(leavesAdded: number): ContributionRecordResult {
   const current = loadCommunityMeta()
-  if (leavesAdded <= 0 || !Number.isFinite(leavesAdded)) return current
+  if (leavesAdded <= 0 || !Number.isFinite(leavesAdded)) {
+    return { ...current, isNewCompanion: false }
+  }
+  const isNewCompanion = !current.hasJoined
   const next: CommunityMeta = {
     totalEarnedLeaves: current.totalEarnedLeaves + Math.floor(leavesAdded),
     hasJoined: true,
   }
   saveCommunityMeta(next)
-  return next
+  return { ...next, isNewCompanion }
 }
 
 export function computeCommunityStats(
   progressLeaves: number,
   spots: readonly ShadeSpot[],
   meta: CommunityMeta = loadCommunityMeta(),
+  remoteTotals: RemoteCommunityTotals | null = null,
 ): CommunityStats {
   const safeProgressLeaves =
     typeof progressLeaves === 'number' && Number.isFinite(progressLeaves) && progressLeaves > 0
       ? Math.floor(progressLeaves)
       : 0
-  const totalLeaves = COMMUNITY_BASELINES.leaves + Math.max(safeProgressLeaves, meta.totalEarnedLeaves)
-  const totalCompanions =
-    COMMUNITY_BASELINES.companions + (meta.hasJoined || safeProgressLeaves > 0 ? 1 : 0)
-  const extraVerifiedSpots = Math.max(
+  const localLeaves = Math.max(safeProgressLeaves, meta.totalEarnedLeaves)
+  const localJoined = meta.hasJoined || safeProgressLeaves > 0 ? 1 : 0
+  const extraLeaves = remoteTotals ? Math.max(remoteTotals.extraLeaves, localLeaves) : localLeaves
+  const extraCompanions = remoteTotals
+    ? Math.max(remoteTotals.extraCompanions, localJoined)
+    : localJoined
+  const totalLeaves = COMMUNITY_BASELINES.leaves + extraLeaves
+  const totalCompanions = COMMUNITY_BASELINES.companions + extraCompanions
+  const spotsVerifiedExtra = Math.max(
     0,
     spots.filter((s) => s.verificationStatus === 'verified').length - 1,
   )
+  const extraVerifiedSpots = remoteTotals
+    ? Math.max(remoteTotals.extraVerifiedSpots, spotsVerifiedExtra)
+    : spotsVerifiedExtra
   const verifiedSpots = COMMUNITY_BASELINES.verifiedSpots + extraVerifiedSpots
   const goal = COMMUNITY_BASELINES.goal
   const percentRaw = (totalLeaves / goal) * 100

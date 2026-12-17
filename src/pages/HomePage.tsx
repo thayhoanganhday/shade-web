@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { CommunityStatsBoard } from '../components/CommunityStatsBoard'
 import { Counters } from '../components/Counters'
@@ -11,9 +12,13 @@ import { computeCommunityStats } from '../state/communityStats'
 import { useProgress } from '../state/ProgressContext'
 
 export function HomePage() {
-  const { progress } = useProgress()
+  const { progress, remoteStats, refreshCommunityStats } = useProgress()
   const temperature = useHanoiTemperature()
-  const communityStats = computeCommunityStats(progress.leaves, SHADE_SPOTS)
+  const communityStats = computeCommunityStats(progress.leaves, SHADE_SPOTS, undefined, remoteStats)
+
+  useEffect(() => {
+    refreshCommunityStats()
+  }, [refreshCommunityStats])
 
   return (
     <div className="space-y-8 md:space-y-10">
