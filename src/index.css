@@ -112,3 +112,19 @@ body {
     animation: none;
   }
 }
+
+/* Tăng tương phản chỉ cho chữ và đường kẻ đặt trực tiếp trên nền đêm Giáng Sinh */
+[data-page-bg='bg-christmas'] [data-on-page-bg] h1,
+[data-page-bg='bg-christmas'] [data-on-page-bg] h2,
+[data-page-bg='bg-christmas'] [data-on-page-bg='heading'] {
+  color: #ffffff;
+}
+
+[data-page-bg='bg-christmas'] [data-on-page-bg] p,
+[data-page-bg='bg-christmas'] [data-on-page-bg='muted'] {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+[data-page-bg='bg-christmas'] [data-on-page-bg].border-t {
+  border-color: rgba(255, 255, 255, 0.22);
+}

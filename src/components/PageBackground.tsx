@@ -22,7 +22,7 @@ export function getPageBackgroundClass(bgId?: string): string {
     case 'bg-tet':
       return 'bg-gradient-to-b from-[#FFE8B6] via-[#FFD1A1] to-[#F9A26C]'
     case 'bg-christmas':
-      return 'bg-gradient-to-b from-[#DCEEFF] via-[#EAF4FC] to-[#CFE4F7]'
+      return 'bg-gradient-to-b from-[#1E3A5F] via-[#2B4F7A] to-[#162C49]'
     case 'bg-polka':
     default:
       return 'bg-gradient-to-b from-sky-from via-[#FFD27C] to-sky-to'
@@ -122,27 +122,45 @@ export function PageBackground() {
           </>
         ) : bgId === 'bg-christmas' ? (
           <>
-            {/* Dải tuyết mềm mờ */}
-            <div className="absolute -top-6 left-10 w-72 h-24 bg-white/55 rounded-full blur-2xl" />
-            <div className="absolute bottom-0 inset-x-0 h-24 bg-gradient-to-t from-white/70 to-transparent" />
-            {/* Dây đèn Giáng Sinh rủ nhẹ ở viền trên */}
-            <svg viewBox="0 0 1200 60" preserveAspectRatio="none" className="w-full h-12 opacity-85">
+            {/* Dải tuyết mềm mờ ở đáy */}
+            <div className="absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-white/20 to-transparent" />
+            {/* Dây đèn Giáng Sinh to, rủ võng ngay dưới mép taskbar */}
+            <svg
+              viewBox="0 0 1200 100"
+              preserveAspectRatio="xMidYMin slice"
+              className="absolute inset-x-0 top-[66px] md:top-[84px] w-full h-20 md:h-28 pointer-events-none"
+            >
               <path
-                d="M0,10 Q150,42 300,14 T600,14 T900,14 T1200,10"
+                d="M0,14 Q150,76 300,16 Q450,76 600,16 Q750,76 900,16 Q1050,76 1200,14"
                 fill="none"
-                stroke="#64748B"
-                strokeWidth="2"
-                strokeOpacity="0.45"
+                stroke="#CBD5E1"
+                strokeWidth="2.8"
+                strokeOpacity="0.7"
               />
-              {[90, 210, 390, 510, 690, 810, 990, 1110].map((x, idx) => (
-                <circle
-                  key={x}
-                  cx={x}
-                  cy={idx % 2 === 0 ? 25 : 22}
-                  r="5.5"
-                  fill={idx % 3 === 0 ? '#F59E0B' : idx % 3 === 1 ? '#EF4444' : '#10B981'}
-                />
-              ))}
+              {[
+                { x: 75, y: 38 },
+                { x: 150, y: 46 },
+                { x: 225, y: 38 },
+                { x: 375, y: 38 },
+                { x: 450, y: 46 },
+                { x: 525, y: 38 },
+                { x: 675, y: 38 },
+                { x: 750, y: 46 },
+                { x: 825, y: 38 },
+                { x: 975, y: 38 },
+                { x: 1050, y: 46 },
+                { x: 1125, y: 38 },
+              ].map((pt, idx) => {
+                const colors = ['#FDE047', '#F87171', '#34D399', '#FB923C']
+                const color = colors[idx % colors.length]
+                return (
+                  <g key={pt.x}>
+                    <rect x={pt.x - 3.5} y={pt.y - 2} width="7" height="7" rx="1.5" fill="#334155" />
+                    <circle cx={pt.x} cy={pt.y + 13} r="21" fill={color} opacity="0.28" />
+                    <circle cx={pt.x} cy={pt.y + 13} r="9.5" fill={color} />
+                  </g>
+                )
+              })}
             </svg>
           </>
         ) : (
@@ -209,7 +227,7 @@ export function PageBackground() {
             SNOWFLAKES.map((flake, idx) => (
               <span
                 key={`snow-${idx}`}
-                className="bg-snow-fall absolute -top-6 rounded-full bg-white shadow-[0_0_6px_rgba(255,255,255,0.9)]"
+                className="bg-snow-fall absolute -top-6 rounded-full bg-white/95 shadow-[0_0_8px_rgba(255,255,255,0.95)]"
                 style={
                   {
                     left: flake.left,

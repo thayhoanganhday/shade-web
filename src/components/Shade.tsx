@@ -123,18 +123,21 @@ export function ItemArt({ id }: { id: string }): ReactNode {
     case 'bg-christmas':
       return (
         <g data-item={id}>
-          <rect x={8} y={8} width={224} height={264} rx={28} fill="#DCEEFF" />
+          <rect x={8} y={8} width={224} height={264} rx={28} fill="#1E3A5F" />
           {/* Dây đèn Giáng Sinh màu ấm */}
-          <path d="M12,32 Q120,54 228,32" fill="none" stroke="#64748B" strokeWidth={1.6} strokeOpacity={0.6} />
-          {[36, 78, 120, 162, 204].map((x, idx) => (
-            <circle
-              key={idx}
-              cx={x}
-              cy={idx === 2 ? 43 : idx === 1 || idx === 3 ? 39 : 35}
-              r={4.5}
-              fill={idx % 2 === 0 ? '#F59E0B' : '#EF4444'}
-            />
-          ))}
+          <path d="M12,32 Q120,58 228,32" fill="none" stroke="#CBD5E1" strokeWidth={2} strokeOpacity={0.75} />
+          {[36, 78, 120, 162, 204].map((x, idx) => {
+            const colors = ['#FDE047', '#F87171', '#34D399']
+            return (
+              <circle
+                key={idx}
+                cx={x}
+                cy={idx === 2 ? 45 : idx === 1 || idx === 3 ? 40 : 35}
+                r={5.5}
+                fill={colors[idx % colors.length]}
+              />
+            )
+          })}
           {/* Bông tuyết trắng */}
           {[
             [44, 86, 4],

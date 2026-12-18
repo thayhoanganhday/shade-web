@@ -71,7 +71,7 @@ export function MapPage() {
 
   return (
     <div className="max-w-[960px] mx-auto space-y-6 md:space-y-8 pb-4">
-      <header className="text-center max-w-[680px] mx-auto pt-2">
+      <header data-on-page-bg="true" className="text-center max-w-[680px] mx-auto pt-2">
         <h1 className="text-3xl md:text-4xl font-extrabold text-bark tracking-tight">
           Bản đồ Bóng Mát
         </h1>
@@ -213,7 +213,7 @@ export function MapPage() {
       </section>
 
       <section aria-label="Danh sách điểm nghỉ chân" className="space-y-3">
-        <h2 className="text-lg md:text-xl font-extrabold text-bark">
+        <h2 data-on-page-bg="heading" className="text-lg md:text-xl font-extrabold text-bark">
           Điểm nghỉ chân hiện có ({allSpots.length})
         </h2>
         <div className="grid gap-4">

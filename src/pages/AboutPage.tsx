@@ -22,7 +22,7 @@ export function AboutPage() {
 
   return (
     <div className="max-w-[780px] mx-auto space-y-10 md:space-y-12 pb-4">
-      <header className="text-center max-w-[680px] mx-auto pt-2">
+      <header data-on-page-bg="true" className="text-center max-w-[680px] mx-auto pt-2">
         <h1 className="text-3xl md:text-4xl font-extrabold text-bark tracking-tight">
           {ABOUT_HERO.title}
         </h1>
@@ -31,7 +31,7 @@ export function AboutPage() {
         </p>
       </header>
 
-      <section className="space-y-3">
+      <section data-on-page-bg="true" className="space-y-3">
         <span className={`inline-block rounded-full px-3.5 py-1 text-xs font-bold ${TAG_TONES[0]}`}>
           {problem.tag}
         </span>
@@ -43,7 +43,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="border-t border-bark/10 pt-8 md:pt-10 space-y-3">
+      <section data-on-page-bg="true" className="border-t border-bark/10 pt-8 md:pt-10 space-y-3">
         <span className={`inline-block rounded-full px-3.5 py-1 text-xs font-bold ${TAG_TONES[1]}`}>
           {why.tag}
         </span>
@@ -55,7 +55,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="border-t border-bark/10 pt-8 md:pt-10 grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
+      <section data-on-page-bg="true" className="border-t border-bark/10 pt-8 md:pt-10 grid gap-6 md:grid-cols-[1.4fr_1fr] md:items-center">
         <div className="space-y-3">
           <span className={`inline-block rounded-full px-3.5 py-1 text-xs font-bold ${TAG_TONES[2]}`}>
             {shade.tag}
@@ -74,7 +74,7 @@ export function AboutPage() {
         />
       </section>
 
-      <section className="rounded-[28px] bg-white/30 backdrop-blur-sm border border-white/45 p-6 md:p-8 space-y-3">
+      <section data-on-page-bg="true" className="rounded-[28px] bg-white/30 backdrop-blur-sm border border-white/45 p-6 md:p-8 space-y-3">
         <span className={`inline-block rounded-full px-3.5 py-1 text-xs font-bold ${TAG_TONES[3]}`}>
           {mission.tag}
         </span>
@@ -86,7 +86,7 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-10 max-w-[560px] mx-auto py-2">
+      <section data-on-page-bg="true" className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-10 max-w-[560px] mx-auto py-2">
         <div className="flex flex-col items-center text-center gap-3">
           <p className="text-sm md:text-base font-bold text-bark/85 tracking-wide">
             Đồng hành truyền thông
@@ -147,6 +147,7 @@ export function AboutPage() {
 
         <button
           type="button"
+          data-on-page-bg="muted"
           onClick={handleReset}
           className="min-h-[40px] px-4 rounded-full text-xs md:text-sm font-semibold text-bark/80 hover:text-bark hover:bg-white/30 transition"
         >
