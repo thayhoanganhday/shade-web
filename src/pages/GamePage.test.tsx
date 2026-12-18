@@ -166,11 +166,11 @@ describe('GamePage', () => {
     }
   })
 
-  it('hiển thị Lượt chơi hôm nay: 3/3 và khóa nút sau khi hoàn thành 3 lượt', async () => {
+  it('hiển thị Lượt chơi còn lại hôm nay: 3/3 và khóa nút sau khi hoàn thành 3 lượt', async () => {
     const user = userEvent.setup()
     const { unmount } = renderGame()
 
-    expect(screen.getByText('Lượt chơi hôm nay: 3/3')).toBeInTheDocument()
+    expect(screen.getByText('Lượt chơi còn lại hôm nay: 3/3')).toBeInTheDocument()
 
     // Lượt 1
     await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
@@ -188,7 +188,42 @@ describe('GamePage', () => {
 
     unmount()
     renderGame()
-    expect(screen.getByText('Lượt chơi hôm nay: 0/3')).toBeInTheDocument()
+    expect(screen.getByText('Lượt chơi còn lại hôm nay: 0/3')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Đã hết lượt hôm nay' })).toBeDisabled()
+  })
+
+  it('người chơi ngày 1 (kể cả sau khi chơi xong lượt 1) không thấy chuỗi xanh', async () => {
+    const user = userEvent.setup()
+    renderGame()
+
+    expect(screen.queryByText(/Chuỗi thử thách xanh/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Chuỗi xanh/i)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+    expect(screen.queryByText(/Chuỗi xanh/i)).not.toBeInTheDocument()
+
+    await playRound(user)
+    expect(screen.queryByText(/Chuỗi xanh/i)).not.toBeInTheDocument()
+    expect(screen.getByText('Lượt chơi còn lại hôm nay: 2/3')).toBeInTheDocument()
+  })
+
+  it('chơi ngày thứ 2 liên tiếp hiển thị Chuỗi xanh: 2 ngày liên tiếp', async () => {
+    const now = new Date()
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+    const yyyy = yesterday.getFullYear()
+    const mm = String(yesterday.getMonth() + 1).padStart(2, '0')
+    const dd = String(yesterday.getDate()).padStart(2, '0')
+    localStorage.setItem(
+      'shade:play-streak:v1',
+      JSON.stringify({ lastPlayedDate: `${yyyy}-${mm}-${dd}`, streak: 1 }),
+    )
+
+    const user = userEvent.setup()
+    renderGame()
+
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+    await playRound(user)
+
+    expect(screen.getByText('Chuỗi xanh: 2 ngày liên tiếp')).toBeInTheDocument()
   })
 })

@@ -8,7 +8,7 @@ import {
   loadCachedRemoteTotals,
   type RemoteCommunityTotals,
 } from '../lib/supabaseCommunityStats'
-import type { Progress } from '../types'
+import type { Progress, Slot } from '../types'
 import { recordCommunityContribution } from './communityStats'
 import {
   consumeDailyPlay,
@@ -19,10 +19,13 @@ import {
 import * as logic from './progress'
 import type { BuyResult } from './progress'
 import { initialProgress, loadProgress, saveProgress } from './storage'
+import { getActiveStreak, PLAY_STREAK_KEY, recordPlayStreak, resetPlayStreak } from './streak'
 
 type ProgressApi = {
   progress: Progress
   dailyLimit: DailyLimitState
+  playStreak: number
+  previewEquipped: Partial<Record<Slot, string>>
   remoteStats: RemoteCommunityTotals | null
   refreshCommunityStats(): void
   startRound(): string[]
@@ -30,6 +33,8 @@ type ProgressApi = {
   addLeaves(count: number): void
   buy(itemId: string): BuyResult
   toggleEquip(itemId: string): void
+  togglePreview(itemId: string): void
+  clearPreview(): void
   reset(): void
 }
 
@@ -41,6 +46,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   // Giữ bản mới nhất trong ref để các hàm gọi liên tiếp (vd. bấm hai lần) không đọc state cũ.
   const [progress, setProgress] = useState<Progress>(loadProgress)
   const [dailyLimit, setDailyLimit] = useState<DailyLimitState>(() => getDailyLimitState())
+  const [playStreak, setPlayStreak] = useState<number>(() => getActiveStreak())
+  const [previewEquipped, setPreviewEquipped] = useState<Partial<Record<Slot, string>>>({})
   const [remoteStats, setRemoteStats] = useState<RemoteCommunityTotals | null>(() =>
     loadCachedRemoteTotals(),
   )
@@ -76,14 +83,17 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     refreshCommunityStats()
     const onStorage = (e: StorageEvent) => {
       if (!e.key || e.key === DAILY_PLAYS_KEY) syncDailyLimit()
+      if (!e.key || e.key === PLAY_STREAK_KEY) setPlayStreak(getActiveStreak())
     }
     const onFocus = () => {
       syncDailyLimit()
+      setPlayStreak(getActiveStreak())
       refreshCommunityStats()
     }
     const onVisibility = () => {
       if (document.visibilityState === 'visible') {
         syncDailyLimit()
+        setPlayStreak(getActiveStreak())
         refreshCommunityStats()
       }
     }
@@ -140,6 +150,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       }
       commit(next)
       syncDailyLimit()
+      setPlayStreak(recordPlayStreak())
       return true
     },
     [commit, syncDailyLimit],
@@ -170,28 +181,63 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [commit],
   )
 
+  const clearSlotPreview = useCallback((slot: Slot) => {
+    setPreviewEquipped((prev) => {
+      if (!(slot in prev)) return prev
+      const next = { ...prev }
+      delete next[slot]
+      return next
+    })
+  }, [])
+
+  const togglePreview = useCallback((itemId: string) => {
+    const item = getShopItem(itemId)
+    if (!item) return
+    setPreviewEquipped((prev) => {
+      if (prev[item.slot] === itemId) {
+        const next = { ...prev }
+        delete next[item.slot]
+        return next
+      }
+      return { ...prev, [item.slot]: itemId }
+    })
+  }, [])
+
+  const clearPreview = useCallback(() => {
+    setPreviewEquipped({})
+  }, [])
+
   const buy = useCallback(
     (itemId: string): BuyResult => {
       const item = getShopItem(itemId)
       if (!item) return { ok: false, reason: 'owned' }
       const result = logic.buyItem(current.current, item)
-      if (result.ok) commit(result.progress)
+      if (result.ok) {
+        commit(result.progress)
+        clearSlotPreview(item.slot)
+      }
       return result
     },
-    [commit],
+    [commit, clearSlotPreview],
   )
 
   const toggleEquip = useCallback(
     (itemId: string) => {
       const item = getShopItem(itemId)
-      if (item) commit(logic.toggleEquip(current.current, item))
+      if (item) {
+        commit(logic.toggleEquip(current.current, item))
+        clearSlotPreview(item.slot)
+      }
     },
-    [commit],
+    [commit, clearSlotPreview],
   )
 
   const reset = useCallback(() => {
     activeRound.current = null
     pendingDeck.current = null
+    setPreviewEquipped({})
+    resetPlayStreak()
+    setPlayStreak(0)
     commit(initialProgress())
   }, [commit])
 
@@ -199,6 +245,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     () => ({
       progress,
       dailyLimit,
+      playStreak,
+      previewEquipped,
       remoteStats,
       refreshCommunityStats,
       startRound,
@@ -206,11 +254,15 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       addLeaves,
       buy,
       toggleEquip,
+      togglePreview,
+      clearPreview,
       reset,
     }),
     [
       progress,
       dailyLimit,
+      playStreak,
+      previewEquipped,
       remoteStats,
       refreshCommunityStats,
       startRound,
@@ -218,6 +270,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       addLeaves,
       buy,
       toggleEquip,
+      togglePreview,
+      clearPreview,
       reset,
     ],
   )

@@ -55,6 +55,7 @@ describe('HomePage', () => {
     expect(screen.getByText(/Cộng đồng đã phủ xanh/i)).toHaveTextContent(
       'Cộng đồng đã phủ xanh 43,1% cho mục tiêu 1.000 bóng râm',
     )
+    expect(screen.getByText('Số liệu giả định')).toBeInTheDocument()
   })
 
   it('hiển thị nhiệt độ từ cache hôm nay: < 25°C dùng "bảo vệ", > 25°C dùng "che nắng"', () => {

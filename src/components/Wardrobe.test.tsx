@@ -54,4 +54,20 @@ describe('Wardrobe', () => {
     expect(screen.getByRole('img', { name: /SHADE có/ }).querySelector('[data-item="fence-wood"]')).toBeNull()
     expect(within(card('Rào gỗ mộc')).queryByText('Đang dùng')).toBeNull()
   })
+
+  it('cho phép bấm Thử món chưa mua mà không trừ xu và Bỏ thử để gỡ ra', async () => {
+    const user = userEvent.setup()
+    seed({ coins: 0 })
+    renderHome()
+
+    await user.click(within(card('Rào gỗ mộc')).getByRole('button', { name: 'Thử' }))
+    expect(screen.getByRole('img', { name: /SHADE có/ }).querySelector('[data-item="fence-wood"]')).not.toBeNull()
+    expect(within(card('Rào gỗ mộc')).getByText('Đang thử')).toBeInTheDocument()
+    expect(screen.getByText('0 xu')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Xem trên SHADE ↑' })).toBeInTheDocument()
+
+    await user.click(within(card('Rào gỗ mộc')).getByRole('button', { name: 'Bỏ thử' }))
+    expect(screen.getByRole('img', { name: /SHADE có/ }).querySelector('[data-item="fence-wood"]')).toBeNull()
+    expect(within(card('Rào gỗ mộc')).queryByText('Đang thử')).toBeNull()
+  })
 })

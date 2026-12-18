@@ -1,9 +1,11 @@
 import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ProgressProvider } from '../state/ProgressContext'
-import { initialProgress, saveProgress } from '../state/storage'
+import { initialProgress, loadProgress, saveProgress } from '../state/storage'
 import { Layout } from './Layout'
+import { Wardrobe } from './Wardrobe'
 
 describe('Layout', () => {
   beforeEach(() => {
@@ -105,5 +107,27 @@ describe('Layout', () => {
       </MemoryRouter>,
     )
     expect(res2.container.querySelector('[data-page-bg="bg-christmas"]')).not.toBeNull()
+  })
+
+  it('bấm Thử nền chưa mua sẽ đổi data-page-bg trên Layout và không lưu vào localStorage', async () => {
+    const user = userEvent.setup()
+    const { container } = render(
+      <MemoryRouter>
+        <ProgressProvider>
+          <Layout>
+            <Wardrobe />
+          </Layout>
+        </ProgressProvider>
+      </MemoryRouter>,
+    )
+
+    expect(container.querySelector('[data-page-bg="default"]')).not.toBeNull()
+    await user.click(screen.getByRole('tab', { name: 'Nền' }))
+    const tetCard = screen.getByRole('heading', { name: 'Tết' }).closest('article')!
+    const tryBtn = Array.from(tetCard.querySelectorAll('button')).find((b) => b.textContent === 'Thử')!
+    await user.click(tryBtn)
+
+    expect(container.querySelector('[data-page-bg="bg-tet"]')).not.toBeNull()
+    expect(loadProgress().equipped.background).toBeUndefined()
   })
 })

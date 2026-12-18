@@ -22,8 +22,14 @@ const SOCIAL_LINKS = {
 
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname, hash } = useLocation()
-  const { progress } = useProgress()
-  const bgId = progress.equipped.background
+  const { progress, previewEquipped, clearPreview } = useProgress()
+  const bgId = previewEquipped.background ?? progress.equipped.background
+
+  useEffect(() => {
+    if (pathname !== '/') {
+      clearPreview()
+    }
+  }, [pathname, clearPreview])
 
   useEffect(() => {
     if (hash) {

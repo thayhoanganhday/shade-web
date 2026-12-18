@@ -144,6 +144,7 @@ export function CommunityStatsBoard({
           <span className="font-extrabold text-leaf">{`${percentFormatted}%`}</span>{' '}
           cho mục tiêu 1.000 bóng râm
         </p>
+        <p className="text-[11px] text-ink/60 text-center italic">Số liệu giả định</p>
       </div>
     </section>
   )

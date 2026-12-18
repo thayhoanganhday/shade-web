@@ -13,6 +13,11 @@ export function todayDateKey(now = new Date()): string {
   return `${yyyy}-${mm}-${dd}`
 }
 
+export function yesterdayDateKey(now = new Date()): string {
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+  return todayDateKey(yesterday)
+}
+
 export function loadCachedHanoiTemp(dateKey = todayDateKey()): number | null {
   try {
     const raw = localStorage.getItem(HANOI_WEATHER_CACHE_KEY)

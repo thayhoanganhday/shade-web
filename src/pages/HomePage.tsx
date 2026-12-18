@@ -12,7 +12,7 @@ import { computeCommunityStats } from '../state/communityStats'
 import { useProgress } from '../state/ProgressContext'
 
 export function HomePage() {
-  const { progress, remoteStats, refreshCommunityStats } = useProgress()
+  const { progress, previewEquipped, remoteStats, refreshCommunityStats } = useProgress()
   const temperature = useHanoiTemperature()
   const communityStats = computeCommunityStats(progress.leaves, SHADE_SPOTS, undefined, remoteStats)
 
@@ -24,11 +24,11 @@ export function HomePage() {
     <div className="space-y-8 md:space-y-10">
       <Counters leaves={progress.leaves} coins={progress.coins} />
 
-      <section className="grid gap-6 lg:gap-8 md:grid-cols-[1.25fr_0.85fr] md:items-center">
+      <section id="cay-shade" className="grid gap-6 lg:gap-8 md:grid-cols-[1.25fr_0.85fr] md:items-center">
         <div className="relative mx-auto w-full max-w-[300px] md:max-w-[390px] lg:max-w-[430px]">
           <Shade
             leaves={progress.leaves}
-            equipped={progress.equipped}
+            equipped={{ ...progress.equipped, ...previewEquipped }}
             className="w-full drop-shadow-[0_18px_24px_rgba(74,52,38,0.18)]"
           />
           <p className="mx-auto -mt-2 w-fit rounded-full bg-white/95 px-4 py-1 text-xs font-extrabold text-leaf shadow-sm">

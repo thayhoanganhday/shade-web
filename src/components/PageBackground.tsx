@@ -61,8 +61,8 @@ const SNOWFLAKES = [
 ]
 
 export function PageBackground() {
-  const { progress } = useProgress()
-  const bgId = progress.equipped.background
+  const { progress, previewEquipped } = useProgress()
+  const bgId = previewEquipped.background ?? progress.equipped.background
   const [motionEnabled, setMotionEnabled] = useState<boolean>(loadInitialMotion)
 
   const isAnimatedTheme = bgId === 'bg-tet' || bgId === 'bg-christmas'

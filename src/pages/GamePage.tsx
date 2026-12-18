@@ -81,7 +81,7 @@ const secondaryBtn =
   'inline-flex items-center justify-center gap-2 min-h-[52px] px-7 rounded-full bg-white text-bark text-lg font-bold shadow-[0_5px_0_rgba(74,52,38,0.15)] hover:bg-[#FFF4E6] active:translate-y-[3px] transition'
 
 export function GamePage() {
-  const { progress, dailyLimit, startRound, finishRound } = useProgress()
+  const { progress, dailyLimit, playStreak, startRound, finishRound } = useProgress()
   const [phase, setPhase] = useState<Phase>({ kind: 'start' })
   const feedbackRef = useRef<HTMLDivElement>(null)
   const answeredKey = phase.kind === 'question' && phase.selected !== null ? `${phase.index}` : null
@@ -116,7 +116,9 @@ export function GamePage() {
     })
   }
 
-  if (phase.kind === 'start') return <StartScreen onStart={begin} dailyLimit={dailyLimit} />
+  if (phase.kind === 'start') {
+    return <StartScreen onStart={begin} dailyLimit={dailyLimit} playStreak={playStreak} />
+  }
 
   if (phase.kind === 'result') {
     return (
@@ -126,6 +128,7 @@ export function GamePage() {
         equipped={progress.equipped}
         onAgain={begin}
         dailyLimit={dailyLimit}
+        playStreak={playStreak}
       />
     )
   }
@@ -162,10 +165,12 @@ export function GamePage() {
           </span>
           <p className="font-extrabold text-bark text-lg">{`Câu ${index + 1}/${ROUND_SIZE}`}</p>
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#FFF1EA] px-3 py-1 text-xs font-bold text-[#944A00]">
-              <FlameIcon className="w-3.5 h-3.5 text-[#FF8A1F]" />
-              <span>Chuỗi xanh: 3 ngày</span>
-            </span>
+            {playStreak >= 2 && (
+              <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#FFF1EA] px-3 py-1 text-xs font-bold text-[#944A00]">
+                <FlameIcon className="w-3.5 h-3.5 text-[#FF8A1F]" />
+                <span>{`Chuỗi xanh: ${playStreak} ngày`}</span>
+              </span>
+            )}
             <span className="inline-flex items-center gap-1 rounded-full bg-[#FFE7A3] px-3 py-1 text-sm font-bold text-[#944A00]">
               <CoinIcon className="w-4 h-4 text-[#B7791F]" />
               <span>{`+${COINS_PER_CORRECT} xu/câu đúng`}</span>
@@ -313,21 +318,25 @@ export function GamePage() {
 function StartScreen({
   onStart,
   dailyLimit,
+  playStreak,
 }: {
   onStart: () => void
   dailyLimit: { remaining: number; limit: number; canPlay: boolean }
+  playStreak: number
 }) {
   const [fact] = useState(() => pickRandomFact())
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-bold text-bark shadow-sm">
-          <FlameIcon className="w-4 h-4 text-[#FF8A1F]" />
-          <span>Chuỗi thử thách xanh: 3 ngày liên tiếp</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-bold text-ink shadow-sm">
+        {playStreak >= 2 && (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-bold text-bark shadow-sm">
+            <FlameIcon className="w-4 h-4 text-[#FF8A1F]" />
+            <span>{`Chuỗi thử thách xanh: ${playStreak} ngày liên tiếp`}</span>
+          </span>
+        )}
+        <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3.5 py-1.5 text-xs font-bold text-ink shadow-sm">
           <ClockIcon className="w-4 h-4 text-leaf" />
-          <span>{`Lượt chơi hôm nay: ${dailyLimit.remaining}/${dailyLimit.limit}`}</span>
+          <span>{`Lượt chơi còn lại hôm nay: ${dailyLimit.remaining}/${dailyLimit.limit}`}</span>
         </span>
       </div>
 
@@ -411,12 +420,14 @@ function ResultScreen({
   equipped,
   onAgain,
   dailyLimit,
+  playStreak,
 }: {
   correct: number
   leaves: number
   equipped: Parameters<typeof Shade>[0]['equipped']
   onAgain: () => void
   dailyLimit: { remaining: number; limit: number; canPlay: boolean }
+  playStreak: number
 }) {
   const [fact] = useState(() => pickRandomFact())
   const reward = roundReward(correct)
@@ -471,14 +482,18 @@ function ResultScreen({
         </div>
 
         <div className="mt-4 rounded-2xl bg-[#FFF1EA] px-4 py-2.5 flex flex-wrap items-center justify-center gap-3 text-xs font-bold text-ink">
-          <span className="inline-flex items-center gap-1">
-            <FlameIcon className="w-4 h-4 text-[#FF8A1F]" />
-            <span>Chuỗi xanh: 3 ngày liên tiếp</span>
-          </span>
-          <span aria-hidden="true">·</span>
+          {playStreak >= 2 && (
+            <>
+              <span className="inline-flex items-center gap-1">
+                <FlameIcon className="w-4 h-4 text-[#FF8A1F]" />
+                <span>{`Chuỗi xanh: ${playStreak} ngày liên tiếp`}</span>
+              </span>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
           <span className="inline-flex items-center gap-1">
             <ClockIcon className="w-4 h-4 text-leaf" />
-            <span>{`Lượt chơi hôm nay: ${dailyLimit.remaining}/${dailyLimit.limit}`}</span>
+            <span>{`Lượt chơi còn lại hôm nay: ${dailyLimit.remaining}/${dailyLimit.limit}`}</span>
           </span>
         </div>
 

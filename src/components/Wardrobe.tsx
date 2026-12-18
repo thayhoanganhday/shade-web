@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { SHOP_ITEMS, SLOT_LABELS, SLOTS } from '../content/shopItems'
+import { getShopItem, SHOP_ITEMS, SLOT_LABELS, SLOTS } from '../content/shopItems'
 import { useProgress } from '../state/ProgressContext'
 import type { Slot } from '../types'
 import { BgIcon, BoxIcon, CheckIcon, CoinIcon, FenceIcon, FlowerIcon, ScarfIcon } from './icons'
@@ -13,9 +13,16 @@ const SLOT_ICONS: Record<Slot, ReactNode> = {
 }
 
 export function Wardrobe() {
-  const { progress, buy, toggleEquip } = useProgress()
+  const { progress, previewEquipped, buy, toggleEquip, togglePreview, clearPreview } = useProgress()
   const [slot, setSlot] = useState<Slot>('fence')
   const items = SHOP_ITEMS.filter((i) => i.slot === slot)
+  const previewItems = Object.values(previewEquipped)
+    .map((id) => (id ? getShopItem(id) : undefined))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+
+  function scrollToShade() {
+    document.getElementById('cay-shade')?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+  }
 
   return (
     <div className="rounded-[32px] bg-[#FFF8F1] p-5 md:p-8 shadow-[0_12px_32px_-4px_rgba(74,52,38,0.10)]">
@@ -56,10 +63,41 @@ export function Wardrobe() {
         ))}
       </div>
 
+      {previewItems.length > 0 && (
+        <div
+          role="status"
+          className="mt-4 rounded-2xl bg-leaf-soft/75 border border-leaf/20 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs sm:text-sm"
+        >
+          <p className="font-semibold text-bark">
+            Đang mặc thử:{' '}
+            <span className="font-extrabold text-leaf">
+              {previewItems.map((i) => i.name).join(', ')}
+            </span>
+          </p>
+          <div className="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              onClick={scrollToShade}
+              className="rounded-full bg-white px-3 py-1.5 text-xs font-extrabold text-leaf shadow-sm hover:bg-leaf-soft transition"
+            >
+              Xem trên SHADE ↑
+            </button>
+            <button
+              type="button"
+              onClick={clearPreview}
+              className="rounded-full bg-white/80 px-3 py-1.5 text-xs font-bold text-ink hover:bg-white transition"
+            >
+              Bỏ đồ thử
+            </button>
+          </div>
+        </div>
+      )}
+
       <div role="tabpanel" aria-label={SLOT_LABELS[slot]} className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => {
           const owned = progress.owned.includes(item.id)
           const equipped = progress.equipped[item.slot] === item.id
+          const previewing = !owned && previewEquipped[item.slot] === item.id
           const missing = item.price - progress.coins
           const headingId = `item-${item.id}`
           return (
@@ -72,6 +110,11 @@ export function Wardrobe() {
                 <span className="absolute top-6 right-6 z-10 inline-flex items-center gap-1 rounded-full bg-leaf-soft px-2.5 py-1 text-xs font-extrabold text-leaf shadow-sm">
                   <CheckIcon className="w-3.5 h-3.5" />
                   <span>Đang dùng</span>
+                </span>
+              )}
+              {previewing && (
+                <span className="absolute top-6 right-6 z-10 inline-flex items-center gap-1 rounded-full bg-leaf-soft px-2.5 py-1 text-xs font-extrabold text-leaf shadow-sm ring-1 ring-leaf/30">
+                  <span>Đang thử</span>
                 </span>
               )}
               <div className="relative rounded-2xl bg-[#FFF1EA] h-40 flex items-center justify-center overflow-hidden">
@@ -106,14 +149,27 @@ export function Wardrobe() {
                 </button>
               ) : (
                 <>
-                  <button
-                    type="button"
-                    disabled={missing > 0}
-                    onClick={() => buy(item.id)}
-                    className="mt-3 min-h-[44px] rounded-full bg-[#FF8A1F] text-white font-bold shadow-[0_3px_0_#C25E00] transition hover:brightness-105 disabled:bg-[#E8DCD2] disabled:text-ink/60 disabled:shadow-none disabled:cursor-not-allowed"
-                  >
-                    {`Mua · ${item.price} xu`}
-                  </button>
+                  <div className="mt-3 flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => togglePreview(item.id)}
+                      className={`px-4 shrink-0 min-h-[44px] rounded-full font-bold transition ${
+                        previewing
+                          ? 'bg-leaf-soft text-leaf ring-2 ring-leaf'
+                          : 'bg-[#FFF1EA] text-bark hover:bg-[#FFE3D3]'
+                      }`}
+                    >
+                      {previewing ? 'Bỏ thử' : 'Thử'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={missing > 0}
+                      onClick={() => buy(item.id)}
+                      className="flex-1 min-h-[44px] rounded-full bg-[#FF8A1F] text-white font-bold shadow-[0_3px_0_#C25E00] transition hover:brightness-105 disabled:bg-[#E8DCD2] disabled:text-ink/60 disabled:shadow-none disabled:cursor-not-allowed"
+                    >
+                      {`Mua · ${item.price} xu`}
+                    </button>
+                  </div>
                   {missing > 0 && <p className="mt-1.5 text-center text-xs font-semibold text-ink/70">{`Còn thiếu ${missing} xu`}</p>}
                 </>
               )}
